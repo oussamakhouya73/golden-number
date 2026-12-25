@@ -24,7 +24,29 @@ const CSS = [
   'progress{width:100%;height:12px;accent-color:#e5b84b}',
   'nav{position:fixed;inset-inline:0;bottom:0;display:flex;gap:10px;padding:10px 16px 16px;background:#101217;border-top:1px solid #2b303c;justify-content:center}',
   'nav button{margin:0;max-width:230px;background:transparent;color:#f1efe9;border-color:#3a404e}',
-  'nav button[aria-current="page"]{background:#e5b84b;border-color:#e5b84b;color:#17130a}'
+  'nav button[aria-current="page"]{background:#e5b84b;border-color:#e5b84b;color:#17130a}',
+  'body{background:radial-gradient(ellipse at 50% -20%,#29251a 0,#101217 48%)}',
+  '.site-head{max-width:900px;margin:auto;padding:22px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292d37}',
+  '.brand{color:#e5b84b;text-decoration:none;font-weight:900;font-size:1.2rem}.head-note,.muted{color:#a4a9b6}',
+  '.hero{padding:34px 24px 28px;text-align:center;background:linear-gradient(145deg,#24231f,#191c24);border:1px solid #38342a;border-radius:22px;margin:18px 0 24px}',
+  '.hero h1,.page-intro h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.25;margin:10px 0;color:#f3d78f}',
+  '.hero p,.page-intro p{max-width:620px;margin:0 auto 20px;color:#c1c3ca}',
+  '.eyebrow{color:#e5b84b;font-size:.85rem;font-weight:800;letter-spacing:.04em}',
+  '.hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}',
+  '.primary-link,.secondary-link{display:inline-block;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:800}',
+  '.primary-link{background:#e5b84b;color:#17130a}.secondary-link{border:1px solid #625633;color:#f1d58e}',
+  '.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}',
+  '.info-tile{padding:16px;border:1px solid #303541;border-radius:14px;background:#191c23;text-decoration:none;color:#f1efe9}',
+  '.info-tile b,.info-tile span{display:block}.info-tile span{font-size:.85rem;color:#a4a9b6;margin-top:4px}',
+  '.member-nav{position:static;margin:12px auto 20px;border:0;background:transparent;flex-wrap:wrap;padding:0}',
+  '.member-nav button{border:1px solid #414653;border-radius:10px;padding:10px 16px}',
+  '.site-footer{max-width:900px;margin:36px auto 0;padding:22px 20px;border-top:1px solid #292d37;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:#a4a9b6;font-size:.9rem}',
+  '.site-footer a,.back-link{color:#d8c58f;text-decoration:none}.content-main{max-width:760px;padding-top:34px}',
+  '.page-intro{text-align:center;margin:0 0 26px}.detail-list{display:grid;gap:12px}',
+  '.detail-card{background:#1a1d25;border:1px solid #303541;border-radius:14px;padding:18px 20px}',
+  '.detail-card h2{color:#e5c66f;margin:0 0 8px}.detail-card p{color:#c4c6ce;margin:0}',
+  '.return-link{margin-top:22px}.back-link{font-size:.9rem}',
+  '@media(max-width:600px){.site-head{padding:16px}.head-note{font-size:.75rem}.hero{padding:28px 16px}.info-grid{grid-template-columns:1fr}.info-tile{padding:13px}.site-footer{gap:12px;font-size:.82rem}}'
 ].join('');
 
 /* Shared browser helpers. Sent to the browser as source, so they must not use outside variables. */
@@ -222,11 +244,77 @@ function adminClient() {
 
 function page(script, nav) {
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><title>الرقم الذهبي</title>' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101217">' +
+    '<meta name="description" content="الرقم الذهبي — شارك بكود الدعوة، ادعُ خمسة أشخاص، وأكمل خطوات المشاركة.">' +
+    '<title>الرقم الذهبي | مسابقة الدعوات</title>' +
     '<link rel="stylesheet" href="/style.css"><script src="' + script + '" defer></script></head>' +
-    '<body><main><h1>الرقم الذهبي</h1><div id="app" aria-live="polite"></div></main>' +
-    (nav ? '<nav id="nav" hidden><button type="button" data-tab="posts">المنشورات</button><button type="button" data-tab="account">حسابي</button></nav>' : '') +
-    '</body></html>';
+    '<body><header class="site-head"><a class="brand" href="/">✦ الرقم الذهبي</a><span class="head-note">مسابقة المشاركة والدعوات</span></header>' +
+    '<main><section class="hero"><span class="eyebrow">أهلاً بك في الرقم الذهبي</span><h1>خطوة بخطوة، قرّب فرصتك</h1>' +
+    '<p>ابدأ بكود دعوة، أنشئ كودك الخاص، وشاركه مع خمسة أشخاص لإكمال شرط التأهل لإرسال رقم هاتفك.</p>' +
+    '<div class="hero-actions"><a class="primary-link" href="#app">ابدأ المشاركة</a><a class="secondary-link" href="/how">كيف تعمل المسابقة؟</a></div></section>' +
+    '<div id="app" aria-live="polite"></div>' +
+    (nav ? '<nav id="nav" class="member-nav" hidden><button type="button" data-tab="posts">الأخبار والمنشورات</button><button type="button" data-tab="account">حسابي</button></nav>' : '') +
+    '<section class="info-grid"><a class="info-tile" href="/rules"><b>شروط المشاركة</b><span>اقرأ الخطوات والقواعد</span></a>' +
+    '<a class="info-tile" href="/faq"><b>الأسئلة الشائعة</b><span>أجوبة عن الدعوات والحساب</span></a>' +
+    '<a class="info-tile" href="/privacy"><b>الخصوصية</b><span>كيف نتعامل مع البيانات</span></a></section></main>' +
+    '<footer class="site-footer"><a href="/about">عن المسابقة</a><a href="/contact">التواصل</a><a href="/rules">الشروط</a><a href="/privacy">الخصوصية</a>' +
+    '<span>© الرقم الذهبي</span></footer></body></html>';
+}
+
+function infoPage(path) {
+  const pages = {
+    '/how': ['كيف تعمل المسابقة؟', 'ثلاث خطوات واضحة للمشاركة', [
+      ['01 — الدخول', 'أدخل كود الدعوة الذي حصلت عليه من الشخص الذي دعاك. لا يمكنك إنشاء حساب من دون كود صالح.'],
+      ['02 — كودك الشخصي', 'بعد الدخول، افتح «حسابي» وأنشئ كود الدعوة الخاص بك، ثم شاركه مع أشخاص تعرفهم.'],
+      ['03 — إكمال الدعوات', 'عندما يدخل خمسة أشخاص باستخدام كودك، يصبح بإمكانك إرسال رقم هاتفك لإكمال تسجيل المشاركة.']
+    ]],
+    '/rules': ['شروط المشاركة', 'يرجى قراءة الشروط قبل إرسال أي بيانات', [
+      ['الدخول', 'المشاركة تبدأ باستخدام كود دعوة صالح. كل مشارك يستخدم رابط/كود الدعوة الذي وصله.'],
+      ['الدعوات', 'يُحتسب التأهل بعد انضمام خمسة أشخاص بنجاح باستخدام كودك الشخصي. مجرد مشاركة الكود لا تعني احتساب الدعوة.'],
+      ['رقم الهاتف', 'يمكن إرسال رقم واحد لكل حساب بعد إكمال شرط الدعوات. الأرقام المكررة تُرفض. تأكد من صحة الرقم قبل الإرسال.'],
+      ['النزاهة', 'يُمنع استخدام بيانات الآخرين دون إذنهم أو إنشاء مشاركات وهمية أو محاولة التحايل على نظام الدعوات.'],
+      ['الجائزة والنتائج', 'تفاصيل الجائزة، طريقة اختيار الفائز، تاريخ انتهاء المسابقة، وآلية إعلان النتائج لم تُحدد بعد. لن نعرض أي ادعاء بشأنها قبل إعلانها رسمياً.'],
+      ['ملاحظة مهمة', 'لا يوجد حالياً تحقق آلي عبر رسالة SMS لإثبات ملكية رقم الهاتف. لا ترسل رقماً إلا إذا كنت صاحبه أو مخولاً باستخدامه.']
+    ]],
+    '/faq': ['الأسئلة الشائعة', 'إجابات مختصرة عن طريقة الاستخدام', [
+      ['كيف أحصل على كود دعوة؟', 'اطلبه من الشخص الذي دعاك إلى المسابقة.'],
+      ['متى يظهر كودي الشخصي؟', 'بعد الدخول، افتح صفحة «حسابي» واضغط على زر إنشاء كودك.'],
+      ['كم شخصاً يجب أن أدعو؟', 'خمسة أشخاص يجب أن ينضموا بنجاح باستعمال كودك.'],
+      ['هل أستطيع إرسال رقم الهاتف مباشرة؟', 'لا. خانة الهاتف تُفتح بعد إكمال خمس دعوات ناجحة.'],
+      ['لماذا رُفض رقم هاتفي؟', 'قد يكون غير صحيح أو مسجلاً من قبل. راجع صيغة الرقم وتأكد أنه لم يُستخدم سابقاً.'],
+      ['هل أستطيع تغيير الرقم بعد إرساله؟', 'التطبيق لا يوفر حالياً ميزة تعديل الرقم بعد التسجيل. تواصل مع الجهة المنظمة عبر قنواتها الرسمية.'],
+      ['ما قيمة الجائزة ومتى تُعلن النتائج؟', 'سيتم نشر التفاصيل عندما تعتمدها الجهة المنظمة. لا توجد تفاصيل مؤكدة معروضة حالياً.']
+    ]],
+    '/privacy': ['سياسة الخصوصية', 'معلومات واضحة حول البيانات التي يعالجها الموقع', [
+      ['ما البيانات التي نجمعها؟', 'يعالج الموقع كود الدعوة، بيانات العضوية التقنية، وعدد الدعوات. وعند استيفاء الشرط، يمكن للمشارك إرسال رقم هاتفه.'],
+      ['لماذا نطلب رقم الهاتف؟', 'الغرض المعلن في واجهة المشاركة هو التواصل مع المشارك بخصوص المسابقة. لا ترسل الرقم إلا بعد قراءة الشروط والتأكد من الجهة المنظمة.'],
+      ['من يمكنه الاطلاع على البيانات؟', 'تظهر أرقام المشاركين كاملة في لوحة الإدارة للمخولين بالدخول إليها. لذلك يجب حماية بيانات الدخول وعدم مشاركتها.'],
+      ['هل رقم الهاتف موثّق؟', 'لا يتضمن النظام حالياً تحققاً عبر SMS؛ إدخال الرقم لا يثبت وحده ملكية صاحبه.'],
+      ['مدة الاحتفاظ والحذف', 'لم تُنشر بعد مدة احتفاظ محددة أو آلية طلب حذف البيانات. يجب على الجهة المنظمة تحديدهما وإعلانهما قبل الإطلاق العام.'],
+      ['تنبيه', 'هذه صفحة معلومات أولية وليست بديلاً عن سياسة قانونية نهائية. ينبغي للمنظم إضافة هويته ووسيلة التواصل ومدة الاحتفاظ وحقوق المشاركين قبل جمع بيانات حقيقية.']
+    ]],
+    '/about': ['عن الرقم الذهبي', 'مساحة منظمة للمشاركة عبر الدعوات', [
+      ['الفكرة', 'الرقم الذهبي موقع لإدارة مسابقة تعتمد على أكواد الدعوة. ينضم الزائر بكود، ثم ينشئ كوده الخاص ويدعو الآخرين.'],
+      ['ما الذي يقدمه الموقع؟', 'صفحة للمنشورات، حساب للمشارك، كود دعوة شخصي، ومؤشر يوضح التقدم نحو شرط خمس دعوات.'],
+      ['الشفافية', 'تفاصيل الجائزة والمنظم وموعد المسابقة وآلية اختيار الفائز تحتاج إلى إعلان واضح من الجهة المنظمة قبل فتح المشاركة العامة.']
+    ]],
+    '/contact': ['التواصل', 'للاستفسارات المتعلقة بالمشاركة', [
+      ['مشكلة في كود الدعوة', 'تأكد من كتابة الكود كما وصلك، دون مسافات إضافية. إذا استمرت المشكلة، ارجع إلى الشخص الذي زودك بالكود.'],
+      ['مشكلة في الحساب أو الرقم', 'لا ترسل رقم هاتفك أو كلمة مرور الإدارة في التعليقات أو الرسائل العامة. استخدم فقط قناة التواصل الرسمية التي تعلنها الجهة المنظمة.'],
+      ['بيانات المنظم', 'لم تُضف بعد بيانات اتصال رسمية أو عنوان بريد موثق. ينبغي للمنظم إضافتها هنا قبل إطلاق المسابقة على نطاق واسع.']
+    ]]
+  };
+  const data = pages[path];
+  if (!data) return send('غير موجود', 'text/plain', 404);
+  const sections = data[2].map(function (item) {
+    return '<article class="detail-card"><h2>' + item[0] + '</h2><p>' + item[1] + '</p></article>';
+  }).join('');
+  return send('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<meta name="theme-color" content="#101217"><title>' + data[0] + ' | الرقم الذهبي</title><link rel="stylesheet" href="/style.css"></head>' +
+    '<body><header class="site-head"><a class="brand" href="/">✦ الرقم الذهبي</a><a class="back-link" href="/">العودة للرئيسية ←</a></header>' +
+    '<main class="content-main"><section class="page-intro"><span class="eyebrow">الرقم الذهبي</span><h1>' + data[0] + '</h1><p>' + data[1] + '</p></section>' +
+    '<section class="detail-list">' + sections + '</section><a class="primary-link return-link" href="/">العودة إلى المشاركة</a></main>' +
+    '<footer class="site-footer"><a href="/about">عن المسابقة</a><a href="/contact">التواصل</a><a href="/rules">الشروط</a><a href="/privacy">الخصوصية</a></footer></body></html>', 'text/html');
 }
 
 function send(body, type, status, extra) {
@@ -420,6 +508,7 @@ export default {
       if (path.startsWith('/api/')) return await api(request, env, path);
       if (request.method !== 'GET' && request.method !== 'HEAD') return fail(405, 'طلب غير مسموح.');
       if (path === '/') return send(page('/app.js', true), 'text/html');
+      if (['/how','/rules','/faq','/privacy','/about','/contact'].includes(path)) return infoPage(path);
       if (path === '/admin') return send(page('/admin.js', false), 'text/html');
       if (path === '/style.css') return send(CSS, 'text/css');
       if (path === '/app.js') return send('(' + helpers + ')();(' + siteClient + ')();', 'text/javascript');
