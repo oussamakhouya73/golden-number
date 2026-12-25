@@ -426,13 +426,30 @@ async function api(request, env, path) {
   if (path.startsWith('/api/admin/')) {
     if (!(await isAdmin(request, db))) return fail(401, 'سجل الدخول أولا.');
     if (route === 'GET /api/admin/data') {
-      const [root, total, posts, entries] = await db.batch([
+      const [root, total, posts, entries, finance] = await db.batch([
         db.prepare("SELECT code FROM members WHERE token_hash = 'root'"),
         db.prepare("SELECT COUNT(*) AS n FROM members WHERE token_hash <> 'root'"),
         db.prepare('SELECT id, body, created_at FROM posts ORDER BY id DESC LIMIT 100'),
-        db.prepare('SELECT m.phone, COUNT(i.id) AS invites, COUNT(DISTINCT i.ip_hash) AS networks FROM members m LEFT JOIN members i ON i.invited_by = m.id WHERE m.phone IS NOT NULL GROUP BY m.id ORDER BY m.phone_at DESC')
+        db.prepare('SELECT m.phone, COUNT(i.id) AS invites, COUNT(DISTINCT i.ip_hash) AS networks FROM members m LEFT JOIN members i ON i.invited_by = m.id WHERE m.phone IS NOT NULL GROUP BY m.id ORDER BY m.phone_at DESC'),
+        db.prepare("SELECT COALESCE(SUM(CASE WHEN kind='income' THEN amount ELSE 0 END),0) AS income, COALESCE(SUM(CASE WHEN kind='expense' THEN amount ELSE 0 END),0) AS expenses, COUNT(*) AS count FROM finance_entries")
       ]);
-      return json({ rootCode: root.results[0].code, total: total.results[0].n, posts: posts.results, entries: entries.results });
+      return json({ rootCode: root.results[0].code, total: total.results[0].n, posts: posts.results, entries: entries.results, finance: finance.results[0] });
+    }
+    if (route === 'GET /api/admin/finance') {
+      const rows = await db.prepare('SELECT id, kind, amount, note, created_at FROM finance_entries ORDER BY created_at DESC LIMIT 200').all();
+      return json({ entries: rows.results });
+    }
+    if (route === 'POST /api/admin/finance') {
+      const kind = String(body.kind || '');
+      const amount = Number(body.amount);
+      const note = String(body.note || '').trim();
+      if (!['income','expense'].includes(kind) || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000 || !note || note.length > 160) return fail(400, 'تحقق من نوع العملية والمبلغ والوصف.');
+      await db.prepare('INSERT INTO finance_entries (kind, amount, note, created_at) VALUES (?, ?, ?, ?)').bind(kind, amount, note, Date.now()).run();
+      return json({ ok: true });
+    }
+    if (route === 'DELETE /api/admin/finance') {
+      await db.prepare('DELETE FROM finance_entries WHERE id = ?').bind(Number(body.id) || 0).run();
+      return json({ ok: true });
     }
     if (route === 'POST /api/admin/post') {
       const text = String(body.body || '').trim();
