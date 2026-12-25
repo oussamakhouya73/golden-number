@@ -103,13 +103,18 @@ function siteClient() {
   function show(nodes) { app.replaceChildren.apply(app, nodes); }
 
   function gate() {
-    nav.hidden = true;
+    nav.hidden = false;
     var input = el('input', { id: 'code', class: 'ltr', maxlength: '12', autocomplete: 'off', autocapitalize: 'characters', required: '' });
-    show([el('div', { class: 'card' }, [form(
-      [el('label', { for: 'code', text: 'اكتب كود الشخص الذي دعاك' }), input],
-      'دخول',
-      async function () { await api('/api/join', { code: input.value }); await open('posts'); }
-    )])]);
+    show([el('div', { class: 'card' }, [
+      el('h2', { text: 'هذه المساحة للأعضاء فقط' }),
+      el('p', { text: 'يجب أن تنضم إلى Golden Number أولاً حتى تتمكن من مشاهدة المنشورات وفتح حسابك.' }),
+      el('p', { class: 'muted', text: 'للانضمام، احصل على كود دعوة من أحد الأعضاء وأدخله هنا.' }),
+      form(
+        [el('label', { for: 'code', text: 'كود الدعوة' }), input],
+        'انضم الآن',
+        async function () { await api('/api/join', { code: input.value }); await open('posts'); }
+      )
+    ])]);
   }
 
   async function posts() {
