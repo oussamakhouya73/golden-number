@@ -236,6 +236,21 @@ function adminClient() {
       ]),
       el('div', { class: 'card' }, [el('h2', { text: 'إضافة إيراد أو مصروف' }), financeForm]),
       el('div', { class: 'card' }, [
+        el('h2', { text: 'سجل العمليات المالية' }),
+        ...(data.financeEntries.length ? data.financeEntries.map(function (entry) {
+          return el('div', { class: 'detail-card' }, [
+            el('p', { text: (entry.kind === 'income' ? 'إيراد' : 'مصروف') + ' — ' + Number(entry.amount).toLocaleString('ar-MA') }),
+            el('p', { text: entry.note }),
+            el('p', { class: 'muted', text: new Date(entry.created_at).toLocaleString('ar-MA') }),
+            el('button', { type: 'button', class: 'ghost', text: 'حذف العملية', onclick: async function () {
+              if (!confirm('هل تريد حذف هذه العملية المالية؟')) return;
+              await api('/api/admin/finance', { id: entry.id }, 'DELETE');
+              await panel();
+            } })
+          ]);
+        }) : [el('p', { class: 'muted', text: 'لا توجد عمليات مالية مسجلة بعد.' })])
+      ]),
+      el('div', { class: 'card' }, [
         el('h2', { text: 'كود الدعوة الأول' }),
         el('p', { class: 'code', text: data.rootCode }),
         el('p', { class: 'muted', text: 'عدد الأعضاء: ' + data.total })
