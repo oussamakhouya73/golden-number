@@ -30,6 +30,6 @@ CREATE TABLE IF NOT EXISTS admin_sessions (
   expires INTEGER NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_members_invited_by ON members(invited_by);
-CREATE INDEX IF NOT EXISTS idx_attempts_key_ts ON attempts(key, ts);
-CREATE INDEX IF NOT EXISTS idx_posts_created_at ON posts(created_at);
+CREATE INDEX IF NOT EXISTS members_invited_by ON members(invited_by);
+CREATE INDEX IF NOT EXISTS attempts_key_ts ON attempts(key, ts);
+CREATE INDEX IF NOT EXISTS posts_created_at ON posts(created_at);
