@@ -1,0 +1,14 @@
+name = "golden-number"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "golden-number"
+database_id = "22a0a0d2-7103-4c96-bd2b-718560aa3997"
+migrations_dir = "migrations"
+
+# Secrets are configured in Cloudflare and must never be committed:
+# wrangler secret put ADMIN_PASSWORD
+# wrangler secret put SECRET
