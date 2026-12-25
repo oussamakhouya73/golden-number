@@ -211,7 +211,25 @@ function adminClient() {
     try { data = await api('/api/admin/data'); }
     catch (e) { if (e.status === 401) return login(); throw e; }
     var text = el('textarea', { id: 'body', maxlength: '3000', required: '' });
+    var financeKind = el('select', {});
+    financeKind.appendChild(el('option', { value: 'income', text: 'إيراد' }));
+    financeKind.appendChild(el('option', { value: 'expense', text: 'مصروف' }));
+    var financeAmount = el('input', { type: 'number', min: '0.01', step: '0.01', placeholder: 'المبلغ', required: '' });
+    var financeNote = el('input', { maxlength: '160', placeholder: 'وصف العملية', required: '' });
+    var financeForm = form([financeKind, financeAmount, financeNote], 'حفظ العملية المالية', async function () {
+      await api('/api/admin/finance', { kind: financeKind.value, amount: financeAmount.value, note: financeNote.value });
+      await panel();
+    });
     var nodes = [
+      el('div', { class: 'card' }, [
+        el('h2', { text: 'ملخص الحسابات' }),
+        el('p', { text: 'إجمالي المشاركين: ' + data.total }),
+        el('p', { text: 'إيرادات مسجلة: ' + data.finance.income }),
+        el('p', { text: 'مصاريف مسجلة: ' + data.finance.expenses }),
+        el('p', { text: 'الصافي المسجل: ' + (data.finance.income - data.finance.expenses) }),
+        el('p', { class: 'muted', text: 'هذه أرقام تدخل يدوياً وليست أرباحاً إعلانية تلقائية.' })
+      ]),
+      el('div', { class: 'card' }, [el('h2', { text: 'إضافة إيراد أو مصروف' }), financeForm]),
       el('div', { class: 'card' }, [
         el('h2', { text: 'كود الدعوة الأول' }),
         el('p', { class: 'code', text: data.rootCode }),
