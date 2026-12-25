@@ -1,35 +1,61 @@
 # Golden Number
 
-A small Arabic-first referral competition web app, currently running on Cloudflare Workers with D1.
+Arabic-first referral competition website, currently deployed as a Cloudflare Worker.
 
-## Current deployment
+## Production resources
 
 - Worker: `golden-number`
-- Public endpoint: https://golden-number.oussamakhouya73.workers.dev
-- Database: Cloudflare D1 database named `golden-number`
-- Admin interface: `/admin`
-- Main interface: `/`
+- Worker URL: https://golden-number.oussamakhouya73.workers.dev
+- D1 database: `golden-number`
+- Main page: `/`
+- Admin page: `/admin`
 
-## Current features found in the deployed Worker
+## Current application behavior
 
-- Participants join using an invitation code.
-- Each participant can generate a personal invitation code.
-- A participant becomes eligible to submit a phone number after five people join using their code.
-- Phone numbers are unique and validated before storage.
-- Admin can publish and delete posts, view participant entries and invitation counts.
-- Admin login uses a Worker secret; session tokens are stored as hashes.
-- Basic rate limiting and secure, HTTP-only cookies are implemented.
+- A visitor joins with an invitation code.
+- A member can generate a personal invitation code.
+- The member becomes eligible to submit a phone number after five successful referrals.
+- Phone numbers are normalized and unique.
+- Admins can publish and delete posts, view participant entries and referral counts.
+- Admin sessions use hashed random tokens stored in D1.
+- Login and referral attempts have rate limits.
 
-## Important security notes
+## Repository layout
 
-- Never commit `ADMIN_PASSWORD`, `SECRET`, session tokens, private phone numbers, or the root invitation code.
-- Keep the repository private if source code or operational details are sensitive.
-- The deployed Worker and D1 database are already present in Cloudflare. This repository was empty when inspected, so source-control synchronization and automated deployment still need to be completed.
+- `src/index.js`: source synchronized from the deployed Worker.
+- `migrations/0001_initial.sql`: baseline D1 schema and indexes.
+- `wrangler.toml`: Worker and D1 binding configuration.
+- `tests/`: Node.js unit tests for validation rules.
+- `.github/workflows/ci.yml`: syntax and test checks on pushes and pull requests.
 
-## Next engineering tasks
+## Local development
 
-1. Bring the deployed Worker source into this repository without exposing secrets.
-2. Add a reproducible D1 schema/migration.
-3. Add automated tests for invitation eligibility, duplicate phone numbers, rate limiting, and admin access.
-4. Add a deployment workflow after validating the source and bindings.
-5. Verify the live site in a browser and review the public-facing competition rules and privacy notice.
+Requirements: Node.js 20+.
+
+```sh
+npm install
+npm run check
+npm test
+npx wrangler dev
+```
+
+## Deployment safety
+
+The production Worker currently uses the D1 database configured in `wrangler.toml`.
+Do not run destructive D1 commands or replace the production database.
+
+The existing production database already contains the baseline tables and a root invitation record. The baseline migration uses `IF NOT EXISTS`, but review the migration state before applying it to an existing database.
+
+Secrets are managed in Cloudflare and are intentionally not stored in this repository:
+
+- `ADMIN_PASSWORD`
+- `SECRET`
+
+Set or rotate them with Wrangler only when intentionally changing production credentials. Never commit `.dev.vars`, `.env`, cookies, phone numbers, or invitation secrets.
+
+## Current limitations to review before public launch
+
+- Phone numbers are collected without an SMS ownership verification step.
+- The public competition rules, prize details, organizer identity, retention period, and privacy notice need to be stated clearly before collecting real participants' numbers.
+- The admin participant list exposes full phone numbers to authenticated admins; access should remain tightly controlled.
+- Add end-to-end tests against a disposable D1 database before making behavioral changes to production.
