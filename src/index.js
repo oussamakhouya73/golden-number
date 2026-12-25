@@ -126,7 +126,14 @@ function siteClient() {
   async function account() {
     var me = await api('/api/me');
     if (!me.in) return gate();
-    var nodes = [];
+    var nodes = [el('div', { class: 'card' }, [
+      el('h2', { text: 'ملفي الشخصي' }),
+      el('p', { text: 'رقم العضوية: #' + me.id }),
+      el('p', { text: 'تاريخ الانضمام: ' + new Date(me.joinedAt).toLocaleDateString('ar-MA') }),
+      el('p', { text: 'حالة الهاتف: ' + (me.phone ? 'تم تسجيله' : 'لم يتم تسجيله') }),
+      el('p', { text: 'حالة كود الدعوة: ' + (me.code ? 'تم إنشاؤه' : 'لم يتم إنشاؤه') }),
+      el('p', { class: 'muted', text: 'لا يوجد تحقق عبر SMS حالياً.' })
+    ])];
     if (!me.code) {
       nodes.push(el('div', { class: 'card' }, [
         el('h2', { text: 'كودك الخاص' }),
@@ -377,7 +384,7 @@ async function hit(db, key) {
 async function member(request, db) {
   const token = readCookie(request, 'gn');
   if (!token) return null;
-  return db.prepare('SELECT id, code, phone FROM members WHERE token_hash = ?').bind(await sha(token)).first();
+  return db.prepare('SELECT id, code, phone, created_at FROM members WHERE token_hash = ?').bind(await sha(token)).first();
 }
 async function invites(db, id) {
   const row = await db.prepare('SELECT COUNT(*) AS n FROM members WHERE invited_by = ?').bind(id).first();
@@ -448,7 +455,7 @@ async function api(request, env, path) {
 
   if (route === 'GET /api/me') {
     if (!me) return json({ in: false });
-    return json({ in: true, code: me.code, count: await invites(db, me.id), needed: NEEDED, phone: me.phone ? me.phone.slice(-3) : null });
+    return json({ in: true, id: me.id, joinedAt: me.created_at, code: me.code, count: await invites(db, me.id), needed: NEEDED, phone: me.phone ? me.phone.slice(-3) : null });
   }
 
   if (route === 'POST /api/join') {
