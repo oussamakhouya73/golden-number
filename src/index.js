@@ -436,6 +436,9 @@ async function api(request, env, path) {
   const route = method + ' ' + path;
 
   if (route === 'POST /api/admin/login') {
+    if (typeof env.ADMIN_PASSWORD !== 'string' || env.ADMIN_PASSWORD.length === 0) {
+      return fail(503, 'تسجيل دخول الإدارة غير متاح بسبب إعداد أمني ناقص.');
+    }
     if (await limited(db, 'login:' + ip, 8, 900)) return fail(429, 'محاولات كثيرة. انتظر ربع ساعة.');
     if ((await sha(String(body.password || ''))) !== (await sha(env.ADMIN_PASSWORD))) {
       await hit(db, 'login:' + ip);
@@ -449,14 +452,15 @@ async function api(request, env, path) {
   if (path.startsWith('/api/admin/')) {
     if (!(await isAdmin(request, db))) return fail(401, 'سجل الدخول أولا.');
     if (route === 'GET /api/admin/data') {
-      const [root, total, posts, entries, finance] = await db.batch([
+      const [root, total, posts, entries, finance, financeRows] = await db.batch([
         db.prepare("SELECT code FROM members WHERE token_hash = 'root'"),
         db.prepare("SELECT COUNT(*) AS n FROM members WHERE token_hash <> 'root'"),
         db.prepare('SELECT id, body, created_at FROM posts ORDER BY id DESC LIMIT 100'),
         db.prepare('SELECT m.phone, COUNT(i.id) AS invites, COUNT(DISTINCT i.ip_hash) AS networks FROM members m LEFT JOIN members i ON i.invited_by = m.id WHERE m.phone IS NOT NULL GROUP BY m.id ORDER BY m.phone_at DESC'),
-        db.prepare("SELECT COALESCE(SUM(CASE WHEN kind='income' THEN amount ELSE 0 END),0) AS income, COALESCE(SUM(CASE WHEN kind='expense' THEN amount ELSE 0 END),0) AS expenses, COUNT(*) AS count FROM finance_entries")
+        db.prepare("SELECT COALESCE(SUM(CASE WHEN kind='income' THEN amount ELSE 0 END),0) AS income, COALESCE(SUM(CASE WHEN kind='expense' THEN amount ELSE 0 END),0) AS expenses, COUNT(*) AS count FROM finance_entries"),
+        db.prepare('SELECT id, kind, amount, note, created_at FROM finance_entries ORDER BY created_at DESC LIMIT 200')
       ]);
-      return json({ rootCode: root.results[0].code, total: total.results[0].n, posts: posts.results, entries: entries.results, finance: finance.results[0] });
+      return json({ rootCode: root.results[0].code, total: total.results[0].n, posts: posts.results, entries: entries.results, finance: finance.results[0], financeEntries: financeRows.results });
     }
     if (route === 'GET /api/admin/finance') {
       const rows = await db.prepare('SELECT id, kind, amount, note, created_at FROM finance_entries ORDER BY created_at DESC LIMIT 200').all();
