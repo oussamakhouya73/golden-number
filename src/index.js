@@ -9,8 +9,8 @@ const CSS = [
   'h2{font-size:1.15rem;margin:0 0 8px}',
   '.card{background:#1a1d25;border:1px solid #2b303c;border-radius:14px;padding:18px;margin:0 0 14px}',
   'label{display:block;margin-bottom:8px}',
-  'input,textarea,button{font:inherit;width:100%;border-radius:10px;padding:12px 14px;border:1px solid #3a404e}',
-  'input,textarea{background:#101217;color:inherit}',
+  'input,textarea,select,button{font:inherit;width:100%;border-radius:10px;padding:12px 14px;border:1px solid #3a404e}',
+  'input,textarea,select{background:#101217;color:inherit}',
   'textarea{min-height:110px;resize:vertical}',
   'button{background:#e5b84b;border-color:#e5b84b;color:#17130a;font-weight:700;cursor:pointer;margin-top:10px}',
   'button:disabled{opacity:.45;cursor:default}',
@@ -38,8 +38,7 @@ const CSS = [
   '.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}',
   '.info-tile{padding:16px;border:1px solid #303541;border-radius:14px;background:#191c23;text-decoration:none;color:#f1efe9}',
   '.info-tile b,.info-tile span{display:block}.info-tile span{font-size:.85rem;color:#a4a9b6;margin-top:4px}',
-  '.member-nav{position:static;margin:12px auto 20px;border:0;background:transparent;flex-wrap:wrap;padding:0}',
-  '.member-nav button{border:1px solid #414653;border-radius:10px;padding:10px 16px}',
+  'nav[hidden]{display:none}body:has(.member-nav) .site-footer{padding-bottom:110px}',
   '.site-footer{max-width:900px;margin:36px auto 0;padding:22px 20px;border-top:1px solid #292d37;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:#a4a9b6;font-size:.9rem}',
   '.site-footer a,.back-link{color:#d8c58f;text-decoration:none}.content-main{max-width:760px;padding-top:34px}',
   '.page-intro{text-align:center;margin:0 0 26px}.detail-list{display:grid;gap:12px}',
@@ -231,10 +230,25 @@ function adminClient() {
         el('p', { text: 'إجمالي المشاركين: ' + data.total }),
         el('p', { text: 'إيرادات مسجلة: ' + data.finance.income }),
         el('p', { text: 'مصاريف مسجلة: ' + data.finance.expenses }),
-        el('p', { text: 'الصافي المسجل: ' + (data.finance.income - data.finance.expenses) }),
+        el('p', { text: 'الصافي المسجل: ' + (Math.round((data.finance.income - data.finance.expenses) * 100) / 100) }),
         el('p', { class: 'muted', text: 'هذه أرقام تدخل يدوياً وليست أرباحاً إعلانية تلقائية.' })
       ]),
       el('div', { class: 'card' }, [el('h2', { text: 'إضافة إيراد أو مصروف' }), financeForm]),
+      el('div', { class: 'card' }, [
+        el('h2', { text: 'سجل العمليات المالية' }),
+        ...(data.financeEntries.length ? data.financeEntries.map(function (entry) {
+          return el('div', { class: 'detail-card' }, [
+            el('p', { text: (entry.kind === 'income' ? 'إيراد' : 'مصروف') + ' — ' + Number(entry.amount).toLocaleString('ar-MA') }),
+            el('p', { text: entry.note }),
+            el('p', { class: 'muted', text: new Date(entry.created_at).toLocaleString('ar-MA') }),
+            el('button', { type: 'button', class: 'ghost', text: 'حذف العملية', onclick: async function () {
+              if (!confirm('هل تريد حذف هذه العملية المالية؟')) return;
+              try { await api('/api/admin/finance', { id: entry.id }, 'DELETE'); await panel(); }
+              catch (e) { alert(e.message); }
+            } })
+          ]);
+        }) : [el('p', { class: 'muted', text: 'لا توجد عمليات مالية مسجلة بعد.' })])
+      ]),
       el('div', { class: 'card' }, [
         el('h2', { text: 'كود الدعوة الأول' }),
         el('p', { class: 'code', text: data.rootCode }),
@@ -251,8 +265,8 @@ function adminClient() {
         el('p', { class: 'pre', text: p.body }),
         el('button', { type: 'button', class: 'ghost', text: 'حذف', onclick: async function () {
           if (!confirm('هل تريد حذف هذا المنشور؟')) return;
-          await api('/api/admin/post', { id: p.id }, 'DELETE');
-          await panel();
+          try { await api('/api/admin/post', { id: p.id }, 'DELETE'); await panel(); }
+          catch (e) { alert(e.message); }
         } })
       ]));
     });
@@ -279,14 +293,14 @@ function page(script, nav) {
     '<title>الرقم الذهبي | مسابقة الدعوات</title>' +
     '<link rel="stylesheet" href="/style.css"><script src="' + script + '" defer></script></head>' +
     '<body><header class="site-head"><a class="brand" href="/">✦ الرقم الذهبي</a><span class="head-note">مسابقة المشاركة والدعوات</span></header>' +
-    '<main><section class="hero"><span class="eyebrow">أهلاً بك في الرقم الذهبي</span><h1>خطوة بخطوة، قرّب فرصتك</h1>' +
+    '<main>' + (nav ? '<section class="hero"><span class="eyebrow">أهلاً بك في الرقم الذهبي</span><h1>خطوة بخطوة، قرّب فرصتك</h1>' +
     '<p>ابدأ بكود دعوة، أنشئ كودك الخاص، وشاركه مع خمسة أشخاص لإكمال شرط التأهل لإرسال رقم هاتفك.</p>' +
-    '<div class="hero-actions"><a class="primary-link" href="#app">ابدأ المشاركة</a><a class="secondary-link" href="/how">كيف تعمل المسابقة؟</a></div></section>' +
+    '<div class="hero-actions"><a class="primary-link" href="#app">ابدأ المشاركة</a><a class="secondary-link" href="/how">كيف تعمل المسابقة؟</a></div></section>' : '<h1>لوحة الإدارة</h1>') +
     '<div id="app" aria-live="polite"></div>' +
     (nav ? '<nav id="nav" class="member-nav" hidden><button type="button" data-tab="posts">الأخبار والمنشورات</button><button type="button" data-tab="account">حسابي</button></nav>' : '') +
-    '<section class="info-grid"><a class="info-tile" href="/rules"><b>شروط المشاركة</b><span>اقرأ الخطوات والقواعد</span></a>' +
+    (nav ? '<section class="info-grid"><a class="info-tile" href="/rules"><b>شروط المشاركة</b><span>اقرأ الخطوات والقواعد</span></a>' +
     '<a class="info-tile" href="/faq"><b>الأسئلة الشائعة</b><span>أجوبة عن الدعوات والحساب</span></a>' +
-    '<a class="info-tile" href="/privacy"><b>الخصوصية</b><span>كيف نتعامل مع البيانات</span></a></section></main>' +
+    '<a class="info-tile" href="/privacy"><b>الخصوصية</b><span>كيف نتعامل مع البيانات</span></a></section>' : '') + '</main>' +
     '<footer class="site-footer"><a href="/about">عن المسابقة</a><a href="/contact">التواصل</a><a href="/rules">الشروط</a><a href="/privacy">الخصوصية</a>' +
     '<span>© الرقم الذهبي</span></footer></body></html>';
 }
@@ -381,9 +395,11 @@ export function normalizePhone(value) {
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 1632))
     .replace(/[\s().-]/g, '')
     .replace(/^00/, '+')
-    .replace(/^0([5-7]\d{8})$/, '+212$1');
+    .replace(/^0([5-7]\d{8})$/, '+212$1')
+    .replace(/^\+2120([5-7]\d{8})$/, '+212$1');
 }
 export function isValidPhone(value) {
+  if (value.startsWith('+212')) return /^\+212[5-7]\d{8}$/.test(value);
   return /^\+\d{9,15}$/.test(value);
 }
 
@@ -391,17 +407,17 @@ function randomCode() {
   return Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => ALPHABET[b % ALPHABET.length]).join('');
 }
 
-async function limited(db, key, max, seconds) {
+// Check and record in one statement, so parallel requests cannot pass the limit together.
+// Returns the id of the recorded attempt, or null when the limit is reached.
+async function take(db, key, max, seconds) {
   const now = Math.floor(Date.now() / 1000);
-  const row = await db.prepare('SELECT COUNT(*) AS n FROM attempts WHERE key = ? AND ts > ?').bind(key, now - seconds).first();
-  return row.n >= max;
+  await db.prepare('DELETE FROM attempts WHERE ts < ?').bind(now - 86400).run();
+  const res = await db.prepare('INSERT INTO attempts (key, ts) SELECT ?1, ?2 WHERE (SELECT COUNT(*) FROM attempts WHERE key = ?1 AND ts > ?3) < ?4')
+    .bind(key, now, now - seconds, max).run();
+  return res.meta.changes ? res.meta.last_row_id : null;
 }
-async function hit(db, key) {
-  const now = Math.floor(Date.now() / 1000);
-  await db.batch([
-    db.prepare('INSERT INTO attempts (key, ts) VALUES (?, ?)').bind(key, now),
-    db.prepare('DELETE FROM attempts WHERE ts < ?').bind(now - 86400)
-  ]);
+async function release(db, id) {
+  await db.prepare('DELETE FROM attempts WHERE rowid = ?').bind(id).run();
 }
 
 async function member(request, db) {
@@ -432,15 +448,20 @@ async function api(request, env, path) {
     if (raw.length > 20000) return fail(413, 'النص طويل جدا.');
     try { body = JSON.parse(raw) || {}; } catch (e) { return fail(400, 'طلب غير صالح.'); }
   }
+  if (typeof env.SECRET !== 'string' || env.SECRET.length === 0) return fail(503, 'الخدمة غير متاحة بسبب إعداد أمني ناقص.');
   const ip = await sha(env.SECRET + (request.headers.get('cf-connecting-ip') || 'local'));
   const route = method + ' ' + path;
 
   if (route === 'POST /api/admin/login') {
-    if (await limited(db, 'login:' + ip, 8, 900)) return fail(429, 'محاولات كثيرة. انتظر ربع ساعة.');
+    if (typeof env.ADMIN_PASSWORD !== 'string' || env.ADMIN_PASSWORD.length === 0) {
+      return fail(503, 'تسجيل دخول الإدارة غير متاح بسبب إعداد أمني ناقص.');
+    }
+    const attempt = await take(db, 'login:' + ip, 8, 900);
+    if (!attempt) return fail(429, 'محاولات كثيرة. انتظر ربع ساعة.');
     if ((await sha(String(body.password || ''))) !== (await sha(env.ADMIN_PASSWORD))) {
-      await hit(db, 'login:' + ip);
       return fail(401, 'كلمة السر غير صحيحة.');
     }
+    await release(db, attempt);
     const token = randomToken();
     await db.prepare('INSERT INTO admin_sessions (token_hash, expires) VALUES (?, ?)').bind(await sha(token), Date.now() + 43200000).run();
     return json({ ok: true }, 200, cookie('gna', token, 43200));
@@ -449,14 +470,15 @@ async function api(request, env, path) {
   if (path.startsWith('/api/admin/')) {
     if (!(await isAdmin(request, db))) return fail(401, 'سجل الدخول أولا.');
     if (route === 'GET /api/admin/data') {
-      const [root, total, posts, entries, finance] = await db.batch([
+      const [root, total, posts, entries, finance, financeRows] = await db.batch([
         db.prepare("SELECT code FROM members WHERE token_hash = 'root'"),
         db.prepare("SELECT COUNT(*) AS n FROM members WHERE token_hash <> 'root'"),
         db.prepare('SELECT id, body, created_at FROM posts ORDER BY id DESC LIMIT 100'),
         db.prepare('SELECT m.phone, COUNT(i.id) AS invites, COUNT(DISTINCT i.ip_hash) AS networks FROM members m LEFT JOIN members i ON i.invited_by = m.id WHERE m.phone IS NOT NULL GROUP BY m.id ORDER BY m.phone_at DESC'),
-        db.prepare("SELECT COALESCE(SUM(CASE WHEN kind='income' THEN amount ELSE 0 END),0) AS income, COALESCE(SUM(CASE WHEN kind='expense' THEN amount ELSE 0 END),0) AS expenses, COUNT(*) AS count FROM finance_entries")
+        db.prepare("SELECT ROUND(COALESCE(SUM(CASE WHEN kind='income' THEN amount ELSE 0 END),0),2) AS income, ROUND(COALESCE(SUM(CASE WHEN kind='expense' THEN amount ELSE 0 END),0),2) AS expenses, COUNT(*) AS count FROM finance_entries"),
+        db.prepare('SELECT id, kind, amount, note, created_at FROM finance_entries ORDER BY created_at DESC LIMIT 200')
       ]);
-      return json({ rootCode: root.results[0].code, total: total.results[0].n, posts: posts.results, entries: entries.results, finance: finance.results[0] });
+      return json({ rootCode: root.results[0]?.code || '', total: total.results[0].n, posts: posts.results, entries: entries.results, finance: finance.results[0], financeEntries: financeRows.results });
     }
     if (route === 'GET /api/admin/finance') {
       const rows = await db.prepare('SELECT id, kind, amount, note, created_at FROM finance_entries ORDER BY created_at DESC LIMIT 200').all();
@@ -464,7 +486,7 @@ async function api(request, env, path) {
     }
     if (route === 'POST /api/admin/finance') {
       const kind = String(body.kind || '');
-      const amount = Number(body.amount);
+      const amount = Math.round(Number(body.amount) * 100) / 100;
       const note = String(body.note || '').trim();
       if (!['income','expense'].includes(kind) || !Number.isFinite(amount) || amount <= 0 || amount > 1000000000 || !note || note.length > 160) return fail(400, 'تحقق من نوع العملية والمبلغ والوصف.');
       await db.prepare('INSERT INTO finance_entries (kind, amount, note, created_at) VALUES (?, ?, ?, ?)').bind(kind, amount, note, Date.now()).run();
@@ -500,16 +522,17 @@ async function api(request, env, path) {
 
   if (route === 'POST /api/join') {
     if (me) return json({ ok: true });
-    if ((await limited(db, 'bad:' + ip, 20, 600)) || (await limited(db, 'new:' + ip, 40, 3600))) return fail(429, 'محاولات كثيرة. حاول لاحقا.');
+    const guess = await take(db, 'bad:' + ip, 20, 600);
+    if (!guess) return fail(429, 'محاولات كثيرة. حاول لاحقا.');
     const code = normalizeInviteCode(body.code);
     const inviter = await db.prepare('SELECT id FROM members WHERE code = ?').bind(code).first();
     if (!inviter) {
-      await hit(db, 'bad:' + ip);
       return fail(404, 'لا يوجد هذا الكود.');
     }
+    await release(db, guess);
+    if (!(await take(db, 'new:' + ip, 40, 3600))) return fail(429, 'محاولات كثيرة. حاول لاحقا.');
     const token = randomToken();
     await db.prepare('INSERT INTO members (token_hash, invited_by, ip_hash, created_at) VALUES (?, ?, ?, ?)').bind(await sha(token), inviter.id, ip, Date.now()).run();
-    await hit(db, 'new:' + ip);
     return json({ ok: true }, 200, cookie('gn', token, 31536000));
   }
 
@@ -538,8 +561,10 @@ async function api(request, env, path) {
     const phone = normalizePhone(body.phone);
     if (!isValidPhone(phone)) return fail(400, 'رقم الهاتف غير صحيح. مثال: 0612345678');
     try {
-      await db.prepare('UPDATE members SET phone = ?, phone_at = ? WHERE id = ?').bind(phone, Date.now(), me.id).run();
+      const res = await db.prepare('UPDATE members SET phone = ?, phone_at = ? WHERE id = ? AND phone IS NULL').bind(phone, Date.now(), me.id).run();
+      if (!res.meta.changes) return fail(409, 'سبق أن سجلت رقمك.');
     } catch (e) {
+      if (!String(e.message).includes('UNIQUE')) throw e;
       return fail(409, 'هذا الرقم مسجل من قبل.');
     }
     return json({ ok: true });
