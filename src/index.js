@@ -1,4 +1,5 @@
 export const NEEDED = 5;
+const SITE = 'https://goldennumber.devs.surf';
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const CSS = [
@@ -309,6 +310,9 @@ function page(script, nav) {
     '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">' +
     '<meta name="description" content="الرقم الذهبي: مسابقة يُنضم إليها بكود دعوة.">' +
     '<title>الرقم الذهبي</title>' +
+    (nav ? '<link rel="canonical" href="' + SITE + '/"><meta property="og:type" content="website"><meta property="og:locale" content="ar_MA">' +
+      '<meta property="og:title" content="الرقم الذهبي"><meta property="og:description" content="مسابقة يُنضم إليها بكود دعوة."><meta property="og:url" content="' + SITE + '/">'
+      : '<meta name="robots" content="noindex">') +
     '<link rel="stylesheet" href="/style.css"><script src="' + script + '" defer></script></head>' +
     '<body><header class="site-head"><a class="brand" href="/">الرقم الذهبي</a>' +
     (nav ? '<a class="head-link" href="/how">كيف تعمل المسابقة</a>' : '') + '</header>' +
@@ -368,7 +372,8 @@ function infoPage(path) {
     return '<article class="detail-card"><h2>' + item[0] + '</h2><p>' + item[1] + '</p></article>';
   }).join('');
   return send('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="theme-color" content="#ffffff"><title>' + data[0] + ' | الرقم الذهبي</title><link rel="stylesheet" href="/style.css"></head>' +
+    '<meta name="theme-color" content="#ffffff">' +
+    '<meta name="description" content="' + data[1] + '"><link rel="canonical" href="' + SITE + path + '"><title>' + data[0] + ' | الرقم الذهبي</title><link rel="stylesheet" href="/style.css"></head>' +
     '<body><header class="site-head"><a class="brand" href="/">الرقم الذهبي</a><a class="back-link" href="/">الرئيسية</a></header>' +
     '<main class="content-main"><section class="page-intro"><h1>' + data[0] + '</h1><p>' + data[1] + '</p></section>' +
     '<section class="detail-list">' + sections + '</section><a class="return-link" href="/">العودة إلى المشاركة</a></main>' +
@@ -595,6 +600,9 @@ export default {
       if (request.method !== 'GET' && request.method !== 'HEAD') return fail(405, 'طلب غير مسموح.');
       if (path === '/') return send(page('/app.js', true), 'text/html');
       if (['/how','/rules','/faq','/privacy','/about','/contact'].includes(path)) return infoPage(path);
+      if (path === '/robots.txt') return send('User-agent: *\nDisallow: /api/\nSitemap: ' + SITE + '/sitemap.xml\n', 'text/plain');
+      if (path === '/sitemap.xml') return send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
+        ['/', '/how', '/rules', '/faq', '/privacy', '/about', '/contact'].map((p) => '<url><loc>' + SITE + p + '</loc></url>').join('') + '</urlset>', 'application/xml');
       if (path === '/admin') return send(page('/admin.js', false), 'text/html');
       if (path === '/style.css') return send(CSS, 'text/css');
       if (path === '/app.js') return send('(' + helpers + ')();(' + siteClient + ')();', 'text/javascript');
