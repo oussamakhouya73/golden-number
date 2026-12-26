@@ -2,50 +2,52 @@ export const NEEDED = 5;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
 const CSS = [
+  '@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap");',
+  ':root{--ink:#16201c;--muted:#5b6761;--line:#dde3e0;--soft:#f4f6f5;--brand:#0e5a43;--gold:#a87b1e}',
   '*{box-sizing:border-box}',
-  'body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:#101217;color:#f1efe9;line-height:1.7}',
-  'main{max-width:480px;margin:0 auto;padding:24px 16px 110px}',
-  'h1{color:#e5b84b;text-align:center;margin:12px 0 24px;font-size:1.8rem}',
-  'h2{font-size:1.15rem;margin:0 0 8px}',
-  '.card{background:#1a1d25;border:1px solid #2b303c;border-radius:14px;padding:18px;margin:0 0 14px}',
-  'label{display:block;margin-bottom:8px}',
-  'input,textarea,select,button{font:inherit;width:100%;border-radius:10px;padding:12px 14px;border:1px solid #3a404e}',
-  'input,textarea,select{background:#101217;color:inherit}',
-  'textarea{min-height:110px;resize:vertical}',
-  'button{background:#e5b84b;border-color:#e5b84b;color:#17130a;font-weight:700;cursor:pointer;margin-top:10px}',
-  'button:disabled{opacity:.45;cursor:default}',
-  'button.ghost{background:transparent;color:#e5b84b}',
-  ':focus-visible{outline:2px solid #fff;outline-offset:2px}',
-  '.code{direction:ltr;text-align:center;font-size:1.9rem;font-weight:800;letter-spacing:4px;color:#e5b84b;margin:6px 0}',
+  'body{margin:0;background:#fff;color:var(--ink);font-family:"IBM Plex Sans Arabic",system-ui,Tahoma,sans-serif;line-height:1.75}',
+  '.site-head,main,.site-footer{max-width:480px;margin:0 auto;padding-inline:20px}',
+  '.site-head{display:flex;justify-content:space-between;align-items:center;padding-block:16px;border-bottom:1px solid var(--line)}',
+  '.brand{color:var(--ink);text-decoration:none;font-weight:700;font-size:1.1rem}',
+  '.head-link,.back-link{color:var(--brand);text-decoration:none;font-size:.92rem}',
+  'main{padding-block:28px 40px;min-height:65vh}',
+  'h1{font-size:1.6rem;line-height:1.4;margin:0 0 6px}',
+  'h2{font-size:1.05rem;margin:0 0 6px}',
+  'h1+.card{margin-top:20px}',
+  'p{margin:0 0 8px}',
+  '.card,.detail-card{padding:0 0 22px;margin:0 0 22px;border-bottom:1px solid var(--line)}',
+  '.card:last-child,.detail-card:last-child{border-bottom:0}',
+  'label{display:block;font-weight:600;margin:14px 0 6px}',
+  'input,textarea,select,button{font:inherit;width:100%;min-height:50px;border-radius:8px;padding:10px 14px;border:1px solid #b9c3be;background:#fff;color:var(--ink)}',
+  'textarea{min-height:120px;resize:vertical}',
+  'input+input,select+input{margin-top:8px}',
+  'input:disabled{background:var(--soft)}',
+  'button{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600;cursor:pointer;margin-top:12px}',
+  'button:disabled{background:var(--soft);border-color:var(--line);color:#8a948f;cursor:default}',
+  'button.ghost{background:#fff;color:var(--brand);border-color:var(--line)}',
+  ':focus-visible{outline:2px solid var(--brand);outline-offset:2px}',
+  '.code{direction:ltr;text-align:center;font-size:1.8rem;font-weight:700;letter-spacing:6px;background:var(--soft);border-radius:8px;padding:12px;margin:8px 0 0}',
+  '.code-input{text-transform:uppercase;letter-spacing:4px;font-weight:600;font-size:1.2rem}',
   '.ltr{direction:ltr;text-align:center}',
-  '.muted{color:#a4a9b6;font-size:.9rem}',
-  '.error{color:#ff8d80;min-height:1.6em;margin:8px 0 0}',
-  '.pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0}',
-  'progress{width:100%;height:12px;accent-color:#e5b84b}',
-  'nav{position:fixed;inset-inline:0;bottom:0;display:flex;gap:10px;padding:10px 16px 16px;background:#101217;border-top:1px solid #2b303c;justify-content:center}',
-  'nav button{margin:0;max-width:230px;background:transparent;color:#f1efe9;border-color:#3a404e}',
-  'nav button[aria-current="page"]{background:#e5b84b;border-color:#e5b84b;color:#17130a}',
-  'body{background:radial-gradient(ellipse at 50% -20%,#29251a 0,#101217 48%)}',
-  '.site-head{max-width:900px;margin:auto;padding:22px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #292d37}',
-  '.brand{color:#e5b84b;text-decoration:none;font-weight:900;font-size:1.2rem}.head-note,.muted{color:#a4a9b6}',
-  '.hero{padding:34px 24px 28px;text-align:center;background:linear-gradient(145deg,#24231f,#191c24);border:1px solid #38342a;border-radius:22px;margin:18px 0 24px}',
-  '.hero h1,.page-intro h1{font-size:clamp(1.8rem,6vw,2.8rem);line-height:1.25;margin:10px 0;color:#f3d78f}',
-  '.hero p,.page-intro p{max-width:620px;margin:0 auto 20px;color:#c1c3ca}',
-  '.eyebrow{color:#e5b84b;font-size:.85rem;font-weight:800;letter-spacing:.04em}',
-  '.hero-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}',
-  '.primary-link,.secondary-link{display:inline-block;text-decoration:none;border-radius:10px;padding:10px 18px;font-weight:800}',
-  '.primary-link{background:#e5b84b;color:#17130a}.secondary-link{border:1px solid #625633;color:#f1d58e}',
-  '.info-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}',
-  '.info-tile{padding:16px;border:1px solid #303541;border-radius:14px;background:#191c23;text-decoration:none;color:#f1efe9}',
-  '.info-tile b,.info-tile span{display:block}.info-tile span{font-size:.85rem;color:#a4a9b6;margin-top:4px}',
-  'nav[hidden]{display:none}body:has(.member-nav) .site-footer{padding-bottom:110px}',
-  '.site-footer{max-width:900px;margin:36px auto 0;padding:22px 20px;border-top:1px solid #292d37;display:flex;gap:18px;justify-content:center;flex-wrap:wrap;color:#a4a9b6;font-size:.9rem}',
-  '.site-footer a,.back-link{color:#d8c58f;text-decoration:none}.content-main{max-width:760px;padding-top:34px}',
-  '.page-intro{text-align:center;margin:0 0 26px}.detail-list{display:grid;gap:12px}',
-  '.detail-card{background:#1a1d25;border:1px solid #303541;border-radius:14px;padding:18px 20px}',
-  '.detail-card h2{color:#e5c66f;margin:0 0 8px}.detail-card p{color:#c4c6ce;margin:0}',
-  '.return-link{margin-top:22px}.back-link{font-size:.9rem}',
-  '@media(max-width:600px){.site-head{padding:16px}.head-note{font-size:.75rem}.hero{padding:28px 16px}.info-grid{grid-template-columns:1fr}.info-tile{padding:13px}.site-footer{gap:12px;font-size:.82rem}}'
+  '.actions{display:flex;gap:8px}',
+  '.muted{color:var(--muted);font-size:.9rem}',
+  '.error{color:#b3261e;margin:8px 0 0}.error:empty{display:none}',
+  '.pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 8px}',
+  '.slots{list-style:none;display:flex;gap:8px;padding:0;margin:12px 0}',
+  '.slots li{flex:1;aspect-ratio:1;display:grid;place-items:center;border:1.5px dashed #b9c3be;border-radius:50%;color:var(--muted);font-weight:600}',
+  '.slots li.on{border:0;background:var(--gold);color:#fff}',
+  '.steps{padding-inline-start:22px;margin:8px 0 0}.steps li{margin-bottom:6px}.steps li::marker{font-weight:700;color:var(--gold)}',
+  '.facts{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin:0}.facts dt{color:var(--muted)}.facts dd{margin:0}',
+  '.how{margin-top:32px;padding-top:22px;border-top:1px solid var(--line)}',
+  '.page-intro{margin:0 0 26px}.page-intro p{color:var(--muted)}',
+  '.return-link{display:inline-block;color:var(--brand);font-weight:600}',
+  '.site-footer{display:flex;flex-wrap:wrap;gap:8px 18px;padding-block:20px;border-top:1px solid var(--line);font-size:.86rem;color:var(--muted)}',
+  '.site-footer a{color:var(--muted);text-decoration:none}',
+  'nav{position:fixed;inset-inline:0;bottom:0;display:flex;justify-content:center;background:#fff;border-top:1px solid var(--line)}',
+  'nav[hidden]{display:none}',
+  'nav button{margin:0;max-width:240px;min-height:60px;border:0;border-top:3px solid transparent;border-radius:0;background:#fff;color:var(--muted)}',
+  'nav button[aria-current="page"]{color:var(--brand);border-top-color:var(--brand)}',
+  'body:has(.member-nav) .site-footer{padding-bottom:90px}'
 ].join('');
 
 /* Shared browser helpers. Sent to the browser as source, so they must not use outside variables. */
@@ -101,48 +103,48 @@ function siteClient() {
 
   function show(nodes) { app.replaceChildren.apply(app, nodes); }
 
-  function gate() {
+  function gate(locked) {
     nav.hidden = false;
-    var input = el('input', { id: 'code', class: 'ltr', maxlength: '12', autocomplete: 'off', autocapitalize: 'characters', required: '' });
-    show([el('div', { class: 'card' }, [
-      el('h2', { text: 'هذه المساحة للأعضاء فقط' }),
-      el('p', { text: 'يجب أن تنضم إلى Golden Number أولاً حتى تتمكن من مشاهدة المنشورات وفتح حسابك.' }),
-      el('p', { class: 'muted', text: 'للانضمام، احصل على كود دعوة من أحد الأعضاء وأدخله هنا.' }),
+    var input = el('input', { id: 'code', class: 'ltr code-input', maxlength: '12', autocomplete: 'off', autocapitalize: 'characters', required: '' });
+    show([
+      el('h1', { text: locked ? 'هذه الصفحة للأعضاء' : 'أدخل كود الدعوة' }),
+      el('p', { class: 'muted', text: locked ? 'أدخل كود الدعوة لترى المنشورات وتفتح حسابك.' : 'الانضمام إلى المسابقة يكون بدعوة من أحد الأعضاء.' }),
       form(
         [el('label', { for: 'code', text: 'كود الدعوة' }), input],
-        'انضم الآن',
+        'دخول',
         async function () { await api('/api/join', { code: input.value }); await open('posts'); }
-      )
-    ])]);
+      ),
+      el('section', { class: 'how' }, [
+        el('h2', { text: 'كيف تشارك' }),
+        el('ol', { class: 'steps' }, [
+          el('li', { text: 'ادخل بالكود الذي وصلك.' }),
+          el('li', { text: 'أنشئ كودك الخاص وشاركه.' }),
+          el('li', { text: 'بعد انضمام خمسة أشخاص بكودك، سجّل رقم هاتفك.' })
+        ])
+      ])
+    ]);
   }
 
   async function posts() {
     var data = await api('/api/posts');
-    if (!data.posts.length) return show([el('div', { class: 'card' }, [el('p', { class: 'muted', text: 'لا توجد منشورات بعد.' })])]);
-    show(data.posts.map(function (p) {
+    if (!data.posts.length) return show([el('h1', { text: 'المنشورات' }), el('p', { class: 'muted', text: 'لا توجد منشورات بعد. ستظهر هنا عند نشرها.' })]);
+    show([el('h1', { text: 'المنشورات' })].concat(data.posts.map(function (p) {
       return el('article', { class: 'card' }, [
         el('p', { class: 'pre', text: p.body }),
         el('p', { class: 'muted', text: new Date(p.created_at).toLocaleDateString('ar-MA', { dateStyle: 'long' }) })
       ]);
-    }));
+    })));
   }
 
   async function account() {
     var me = await api('/api/me');
-    if (!me.in) return gate();
-    var nodes = [el('div', { class: 'card' }, [
-      el('h2', { text: 'ملفي الشخصي' }),
-      el('p', { text: 'رقم العضوية: #' + me.id }),
-      el('p', { text: 'تاريخ الانضمام: ' + new Date(me.joinedAt).toLocaleDateString('ar-MA') }),
-      el('p', { text: 'حالة الهاتف: ' + (me.phone ? 'تم تسجيله' : 'لم يتم تسجيله') }),
-      el('p', { text: 'حالة كود الدعوة: ' + (me.code ? 'تم إنشاؤه' : 'لم يتم إنشاؤه') }),
-      el('p', { class: 'muted', text: 'لا يوجد تحقق عبر SMS حالياً.' })
-    ])];
+    if (!me.in) return gate(true);
+    var nodes = [el('h1', { text: 'حسابي' })];
     if (!me.code) {
-      nodes.push(el('div', { class: 'card' }, [
+      nodes.push(el('section', { class: 'card' }, [
         el('h2', { text: 'كودك الخاص' }),
-        el('p', { class: 'muted', text: 'أنشئ كودك وشاركه مع أصدقائك ليدخلوا إلى الموقع.' }),
-        form([], 'احصل على كود خاص بك', async function () { await api('/api/code', {}); await account(); })
+        el('p', { class: 'muted', text: 'أنشئ كودك ثم أرسله إلى من تريد دعوته.' }),
+        form([], 'أنشئ كودي', async function () { await api('/api/code', {}); await account(); })
       ]));
     } else {
       var copy = el('button', { type: 'button', class: 'ghost', text: 'نسخ الكود' });
@@ -150,31 +152,47 @@ function siteClient() {
         try { await navigator.clipboard.writeText(me.code); copy.textContent = 'تم النسخ'; }
         catch (e) { copy.textContent = 'انسخ الكود يدويا'; }
       });
-      nodes.push(el('div', { class: 'card' }, [
+      var share = el('button', { type: 'button', text: 'إرسال عبر واتساب', onclick: function () {
+        var message = 'انضم إلى الرقم الذهبي بكود الدعوة ' + me.code + '\n' + location.origin;
+        window.open('https://wa.me/?text=' + encodeURIComponent(message), '_blank', 'noopener');
+      } });
+      nodes.push(el('section', { class: 'card' }, [
         el('h2', { text: 'كودك الخاص' }),
         el('p', { class: 'code', text: me.code }),
-        copy
+        el('div', { class: 'actions' }, [share, copy])
       ]));
     }
+    var slots = [];
+    for (var i = 1; i <= me.needed; i++) slots.push(el('li', { class: i <= me.count ? 'on' : '', text: String(i) }));
+    nodes.push(el('section', { class: 'card' }, [
+      el('h2', { text: 'دعواتك' }),
+      el('ol', { class: 'slots', 'aria-hidden': 'true' }, slots),
+      el('p', { class: 'muted', text: 'انضم بكودك ' + me.count + ' من ' + me.needed })
+    ]));
     var box = [el('h2', { text: 'المشاركة في المسابقة' })];
     if (me.phone) {
-      box.push(el('p', { text: 'تم تسجيل مشاركتك بالرقم المنتهي بـ ' + me.phone + '. بالتوفيق!' }));
+      box.push(el('p', { text: 'سُجّلت مشاركتك بالرقم المنتهي بـ ' + me.phone + '.' }));
     } else {
       var ready = me.count >= me.needed;
       var input = el('input', { id: 'phone', type: 'tel', class: 'ltr', inputmode: 'tel', autocomplete: 'tel', maxlength: '20', required: '' });
       var phoneForm = form(
         [el('label', { for: 'phone', text: 'رقم هاتفك' }), input],
-        'إرسال الرقم',
+        'سجّل رقمي',
         async function () { await api('/api/phone', { phone: input.value }); await account(); }
       );
-      if (!ready) { input.disabled = true; phoneForm.querySelector('button').disabled = true; }
-      box.push(el('p', { text: 'دخل بكودك ' + me.count + ' من ' + me.needed + ' أشخاص' }));
-      box.push(el('progress', { max: String(me.needed), value: String(Math.min(me.count, me.needed)) }));
-      if (!ready) box.push(el('p', { class: 'muted', text: 'تفتح خانة الهاتف عندما يدخل خمسة أشخاص بكودك.' }));
+      if (!ready) {
+        input.disabled = true;
+        phoneForm.querySelector('button').disabled = true;
+        box.push(el('p', { class: 'muted', text: 'تُفعّل هذه الخانة بعد انضمام خمسة أشخاص بكودك.' }));
+      }
       box.push(phoneForm);
-      box.push(el('p', { class: 'muted', text: 'نستعمل رقمك فقط للتواصل معك بخصوص المسابقة.' }));
+      box.push(el('p', { class: 'muted', text: 'نستعمل رقمك للتواصل معك بخصوص المسابقة فقط.' }));
     }
-    nodes.push(el('div', { class: 'card' }, box));
+    nodes.push(el('section', { class: 'card' }, box));
+    nodes.push(el('dl', { class: 'facts' }, [
+      el('dt', { text: 'رقم العضوية' }), el('dd', { text: String(me.id) }),
+      el('dt', { text: 'تاريخ الانضمام' }), el('dd', { text: new Date(me.joinedAt).toLocaleDateString('ar-MA') })
+    ]));
     show(nodes);
   }
 
@@ -188,13 +206,13 @@ function siteClient() {
     try {
       if (tab === 'posts') await posts(); else await account();
     } catch (e) {
-      if (e.status === 401) return gate();
+      if (e.status === 401) return gate(true);
       show([el('p', { class: 'error', text: e.message })]);
     }
   }
 
   Array.from(nav.children).forEach(function (b) { b.addEventListener('click', function () { open(b.dataset.tab); }); });
-  api('/api/me').then(function (me) { if (me.in) open('posts'); else gate(); })
+  api('/api/me').then(function (me) { if (me.in) open('posts'); else gate(false); })
     .catch(function (e) { show([el('p', { class: 'error', text: e.message })]); });
 }
 
@@ -288,37 +306,33 @@ function adminClient() {
 
 function page(script, nav) {
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
-    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101217">' +
-    '<meta name="description" content="الرقم الذهبي — شارك بكود الدعوة، ادعُ خمسة أشخاص، وأكمل خطوات المشاركة.">' +
-    '<title>الرقم الذهبي | مسابقة الدعوات</title>' +
+    '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">' +
+    '<meta name="description" content="الرقم الذهبي: مسابقة يُنضم إليها بكود دعوة.">' +
+    '<title>الرقم الذهبي</title>' +
     '<link rel="stylesheet" href="/style.css"><script src="' + script + '" defer></script></head>' +
-    '<body><header class="site-head"><a class="brand" href="/">✦ الرقم الذهبي</a><span class="head-note">مسابقة المشاركة والدعوات</span></header>' +
-    '<main>' + (nav ? '<section class="hero"><span class="eyebrow">أهلاً بك في الرقم الذهبي</span><h1>خطوة بخطوة، قرّب فرصتك</h1>' +
-    '<p>ابدأ بكود دعوة، أنشئ كودك الخاص، وشاركه مع خمسة أشخاص لإكمال شرط التأهل لإرسال رقم هاتفك.</p>' +
-    '<div class="hero-actions"><a class="primary-link" href="#app">ابدأ المشاركة</a><a class="secondary-link" href="/how">كيف تعمل المسابقة؟</a></div></section>' : '<h1>لوحة الإدارة</h1>') +
-    '<div id="app" aria-live="polite"></div>' +
-    (nav ? '<nav id="nav" class="member-nav" hidden><button type="button" data-tab="posts">الأخبار والمنشورات</button><button type="button" data-tab="account">حسابي</button></nav>' : '') +
-    (nav ? '<section class="info-grid"><a class="info-tile" href="/rules"><b>شروط المشاركة</b><span>اقرأ الخطوات والقواعد</span></a>' +
-    '<a class="info-tile" href="/faq"><b>الأسئلة الشائعة</b><span>أجوبة عن الدعوات والحساب</span></a>' +
-    '<a class="info-tile" href="/privacy"><b>الخصوصية</b><span>كيف نتعامل مع البيانات</span></a></section>' : '') + '</main>' +
-    '<footer class="site-footer"><a href="/about">عن المسابقة</a><a href="/contact">التواصل</a><a href="/rules">الشروط</a><a href="/privacy">الخصوصية</a>' +
-    '<span>© الرقم الذهبي</span></footer></body></html>';
+    '<body><header class="site-head"><a class="brand" href="/">الرقم الذهبي</a>' +
+    (nav ? '<a class="head-link" href="/how">كيف تعمل المسابقة</a>' : '') + '</header>' +
+    '<main>' + (nav ? '' : '<h1>لوحة الإدارة</h1>') + '<div id="app" aria-live="polite"></div></main>' +
+    '<footer class="site-footer"><a href="/about">عن المسابقة</a><a href="/rules">الشروط</a><a href="/privacy">الخصوصية</a>' +
+    '<a href="/faq">الأسئلة الشائعة</a><a href="/contact">التواصل</a></footer>' +
+    (nav ? '<nav id="nav" class="member-nav" hidden><button type="button" data-tab="posts">المنشورات</button><button type="button" data-tab="account">حسابي</button></nav>' : '') +
+    '</body></html>';
 }
 
 function infoPage(path) {
   const pages = {
     '/how': ['كيف تعمل المسابقة؟', 'ثلاث خطوات واضحة للمشاركة', [
-      ['01 — الدخول', 'أدخل كود الدعوة الذي حصلت عليه من الشخص الذي دعاك. لا يمكنك إنشاء حساب من دون كود صالح.'],
-      ['02 — كودك الشخصي', 'بعد الدخول، افتح «حسابي» وأنشئ كود الدعوة الخاص بك، ثم شاركه مع أشخاص تعرفهم.'],
-      ['03 — إكمال الدعوات', 'عندما يدخل خمسة أشخاص باستخدام كودك، يصبح بإمكانك إرسال رقم هاتفك لإكمال تسجيل المشاركة.']
+      ['الدخول', 'أدخل كود الدعوة الذي حصلت عليه من الشخص الذي دعاك. لا يمكنك إنشاء حساب من دون كود صالح.'],
+      ['كودك الشخصي', 'بعد الدخول، افتح «حسابي» وأنشئ كود الدعوة الخاص بك، ثم شاركه مع أشخاص تعرفهم.'],
+      ['إكمال الدعوات', 'عندما يدخل خمسة أشخاص باستخدام كودك، يصبح بإمكانك إرسال رقم هاتفك لإكمال تسجيل المشاركة.']
     ]],
     '/rules': ['شروط المشاركة', 'يرجى قراءة الشروط قبل إرسال أي بيانات', [
       ['الدخول', 'المشاركة تبدأ باستخدام كود دعوة صالح. كل مشارك يستخدم رابط/كود الدعوة الذي وصله.'],
       ['الدعوات', 'يُحتسب التأهل بعد انضمام خمسة أشخاص بنجاح باستخدام كودك الشخصي. مجرد مشاركة الكود لا تعني احتساب الدعوة.'],
       ['رقم الهاتف', 'يمكن إرسال رقم واحد لكل حساب بعد إكمال شرط الدعوات. الأرقام المكررة تُرفض. تأكد من صحة الرقم قبل الإرسال.'],
       ['النزاهة', 'يُمنع استخدام بيانات الآخرين دون إذنهم أو إنشاء مشاركات وهمية أو محاولة التحايل على نظام الدعوات.'],
-      ['الجائزة والنتائج', 'تفاصيل الجائزة، طريقة اختيار الفائز، تاريخ انتهاء المسابقة، وآلية إعلان النتائج لم تُحدد بعد. لن نعرض أي ادعاء بشأنها قبل إعلانها رسمياً.'],
-      ['ملاحظة مهمة', 'لا يوجد حالياً تحقق آلي عبر رسالة SMS لإثبات ملكية رقم الهاتف. لا ترسل رقماً إلا إذا كنت صاحبه أو مخولاً باستخدامه.']
+      ['الجائزة والنتائج', 'لم تُعلن بعد تفاصيل الجائزة وطريقة اختيار الفائز وتاريخ انتهاء المسابقة.'],
+      ['التحقق من الرقم', 'لا نرسل حالياً رسالة تحقق. أدخل رقماً تملكه أو يحق لك استعماله.']
     ]],
     '/faq': ['الأسئلة الشائعة', 'إجابات مختصرة عن طريقة الاستخدام', [
       ['كيف أحصل على كود دعوة؟', 'اطلبه من الشخص الذي دعاك إلى المسابقة.'],
@@ -326,26 +340,26 @@ function infoPage(path) {
       ['كم شخصاً يجب أن أدعو؟', 'خمسة أشخاص يجب أن ينضموا بنجاح باستعمال كودك.'],
       ['هل أستطيع إرسال رقم الهاتف مباشرة؟', 'لا. خانة الهاتف تُفتح بعد إكمال خمس دعوات ناجحة.'],
       ['لماذا رُفض رقم هاتفي؟', 'قد يكون غير صحيح أو مسجلاً من قبل. راجع صيغة الرقم وتأكد أنه لم يُستخدم سابقاً.'],
-      ['هل أستطيع تغيير الرقم بعد إرساله؟', 'التطبيق لا يوفر حالياً ميزة تعديل الرقم بعد التسجيل. تواصل مع الجهة المنظمة عبر قنواتها الرسمية.'],
-      ['ما قيمة الجائزة ومتى تُعلن النتائج؟', 'سيتم نشر التفاصيل عندما تعتمدها الجهة المنظمة. لا توجد تفاصيل مؤكدة معروضة حالياً.']
+      ['هل أستطيع تغيير الرقم بعد إرساله؟', 'لا يمكن تعديل الرقم بعد إرساله.'],
+      ['ما قيمة الجائزة ومتى تُعلن النتائج؟', 'ستُنشر التفاصيل هنا عند اعتمادها.']
     ]],
     '/privacy': ['سياسة الخصوصية', 'معلومات واضحة حول البيانات التي يعالجها الموقع', [
       ['ما البيانات التي نجمعها؟', 'يعالج الموقع كود الدعوة، بيانات العضوية التقنية، وعدد الدعوات. وعند استيفاء الشرط، يمكن للمشارك إرسال رقم هاتفه.'],
       ['لماذا نطلب رقم الهاتف؟', 'الغرض المعلن في واجهة المشاركة هو التواصل مع المشارك بخصوص المسابقة. لا ترسل الرقم إلا بعد قراءة الشروط والتأكد من الجهة المنظمة.'],
-      ['من يمكنه الاطلاع على البيانات؟', 'تظهر أرقام المشاركين كاملة في لوحة الإدارة للمخولين بالدخول إليها. لذلك يجب حماية بيانات الدخول وعدم مشاركتها.'],
+      ['من يمكنه الاطلاع على البيانات؟', 'يطّلع على أرقام المشاركين مديرو المسابقة فقط.'],
       ['هل رقم الهاتف موثّق؟', 'لا يتضمن النظام حالياً تحققاً عبر SMS؛ إدخال الرقم لا يثبت وحده ملكية صاحبه.'],
-      ['مدة الاحتفاظ والحذف', 'لم تُنشر بعد مدة احتفاظ محددة أو آلية طلب حذف البيانات. يجب على الجهة المنظمة تحديدهما وإعلانهما قبل الإطلاق العام.'],
-      ['تنبيه', 'هذه صفحة معلومات أولية وليست بديلاً عن سياسة قانونية نهائية. ينبغي للمنظم إضافة هويته ووسيلة التواصل ومدة الاحتفاظ وحقوق المشاركين قبل جمع بيانات حقيقية.']
+      ['مدة الاحتفاظ والحذف', 'لم تُعلن بعد مدة الاحتفاظ بالبيانات ولا طريقة طلب حذفها.'],
+      ['تحديث هذه الصفحة', 'ستُحدّث هذه الصفحة عند إعلان هوية المنظم ووسيلة التواصل.']
     ]],
     '/about': ['عن الرقم الذهبي', 'مساحة منظمة للمشاركة عبر الدعوات', [
       ['الفكرة', 'الرقم الذهبي موقع لإدارة مسابقة تعتمد على أكواد الدعوة. ينضم الزائر بكود، ثم ينشئ كوده الخاص ويدعو الآخرين.'],
       ['ما الذي يقدمه الموقع؟', 'صفحة للمنشورات، حساب للمشارك، كود دعوة شخصي، ومؤشر يوضح التقدم نحو شرط خمس دعوات.'],
-      ['الشفافية', 'تفاصيل الجائزة والمنظم وموعد المسابقة وآلية اختيار الفائز تحتاج إلى إعلان واضح من الجهة المنظمة قبل فتح المشاركة العامة.']
+      ['ما لم يُعلن بعد', 'تفاصيل الجائزة والمنظم وموعد المسابقة وطريقة اختيار الفائز.']
     ]],
     '/contact': ['التواصل', 'للاستفسارات المتعلقة بالمشاركة', [
       ['مشكلة في كود الدعوة', 'تأكد من كتابة الكود كما وصلك، دون مسافات إضافية. إذا استمرت المشكلة، ارجع إلى الشخص الذي زودك بالكود.'],
-      ['مشكلة في الحساب أو الرقم', 'لا ترسل رقم هاتفك أو كلمة مرور الإدارة في التعليقات أو الرسائل العامة. استخدم فقط قناة التواصل الرسمية التي تعلنها الجهة المنظمة.'],
-      ['بيانات المنظم', 'لم تُضف بعد بيانات اتصال رسمية أو عنوان بريد موثق. ينبغي للمنظم إضافتها هنا قبل إطلاق المسابقة على نطاق واسع.']
+      ['مشكلة في الحساب أو الرقم', 'لا ترسل رقم هاتفك في تعليقات أو رسائل عامة.'],
+      ['بيانات المنظم', 'لم تُعلن بعد وسيلة اتصال رسمية.']
     ]]
   };
   const data = pages[path];
@@ -354,10 +368,10 @@ function infoPage(path) {
     return '<article class="detail-card"><h2>' + item[0] + '</h2><p>' + item[1] + '</p></article>';
   }).join('');
   return send('<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="theme-color" content="#101217"><title>' + data[0] + ' | الرقم الذهبي</title><link rel="stylesheet" href="/style.css"></head>' +
-    '<body><header class="site-head"><a class="brand" href="/">✦ الرقم الذهبي</a><a class="back-link" href="/">العودة للرئيسية ←</a></header>' +
-    '<main class="content-main"><section class="page-intro"><span class="eyebrow">الرقم الذهبي</span><h1>' + data[0] + '</h1><p>' + data[1] + '</p></section>' +
-    '<section class="detail-list">' + sections + '</section><a class="primary-link return-link" href="/">العودة إلى المشاركة</a></main>' +
+    '<meta name="theme-color" content="#ffffff"><title>' + data[0] + ' | الرقم الذهبي</title><link rel="stylesheet" href="/style.css"></head>' +
+    '<body><header class="site-head"><a class="brand" href="/">الرقم الذهبي</a><a class="back-link" href="/">الرئيسية</a></header>' +
+    '<main class="content-main"><section class="page-intro"><h1>' + data[0] + '</h1><p>' + data[1] + '</p></section>' +
+    '<section class="detail-list">' + sections + '</section><a class="return-link" href="/">العودة إلى المشاركة</a></main>' +
     '<footer class="site-footer"><a href="/about">عن المسابقة</a><a href="/contact">التواصل</a><a href="/rules">الشروط</a><a href="/privacy">الخصوصية</a></footer></body></html>', 'text/html');
 }
 
@@ -365,7 +379,7 @@ function send(body, type, status, extra) {
   const headers = new Headers({
     'content-type': type + '; charset=utf-8',
     'cache-control': 'no-store',
-    'content-security-policy': "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'content-security-policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer'
   });
