@@ -5,3 +5,6 @@ node_modules/
 .env.*
 coverage/
 .DS_Store
+# Public build settings only (no secret keys).
+!web/.env
+dist/
