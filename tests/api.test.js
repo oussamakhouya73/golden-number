@@ -99,3 +99,15 @@ test('admin posts, finance, origin check and session expiry', async () => {
   env.DB.sql.exec('UPDATE admin_sessions SET expires = 0');
   assert.equal((await call('GET', '/api/admin/data', { jar })).status, 401);
 });
+
+test('ads are served from a separate origin only', async () => {
+  const { env, call } = setup();
+  const get = (url) => worker.fetch(new Request(url), env);
+  const home = (await call('GET', '/')).data;
+  assert.match(home, /src="https:\/\/golden-number\.pages\.dev\/ad\/banner"/);
+  assert.doesNotMatch(home, /bauval/);
+  assert.doesNotMatch((await call('GET', '/admin')).data, /\/ad\//);
+  assert.equal((await call('GET', '/ad/banner')).status, 404);
+  assert.match(await (await get('https://golden-number.pages.dev/ad/banner')).text(), /bauval/);
+  for (const path of ['/', '/admin', '/api/me']) assert.equal((await get('https://golden-number.pages.dev' + path)).status, 302);
+});

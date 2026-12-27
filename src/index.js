@@ -48,7 +48,9 @@ const CSS = [
   'nav[hidden]{display:none}',
   'nav button{margin:0;max-width:240px;min-height:60px;border:0;border-top:3px solid transparent;border-radius:0;background:#fff;color:var(--muted)}',
   'nav button[aria-current="page"]{color:var(--brand);border-top-color:var(--brand)}',
-  'body:has(.member-nav) .site-footer{padding-bottom:90px}'
+  'body:has(.member-nav) .site-footer{padding-bottom:90px}',
+  '.ads{margin:24px 0;text-align:center}.ads span{display:block;font-size:.75rem;color:var(--muted)}',
+  '.ads iframe{display:block;border:0;margin:6px auto;max-width:100%}.ad-banner{width:320px;height:50px}.ad-native{width:100%;height:300px}'
 ].join('');
 
 /* Shared browser helpers. Sent to the browser as source, so they must not use outside variables. */
@@ -305,6 +307,30 @@ function adminClient() {
   panel().catch(function (e) { app.textContent = e.message; });
 }
 
+// Third-party ads are served from a separate origin, so their scripts cannot read
+// this site's pages or session. That host serves the ad frames and nothing else.
+const AD_HOST = 'golden-number.pages.dev';
+const AD_SANDBOX = 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox';
+const ADS = {
+  '/ad/banner': '<script>atOptions={key:"d4ec688ebeac2895d503ecf5947991c2",format:"iframe",height:50,width:320,params:{}};</script>' +
+    '<script data-cfasync="false" src="https://bauval.org/22/d4ec688ebeac2895d503ecf5947991c2"></script>',
+  '/ad/native': '<script async data-cfasync="false" src="https://bauval.org/21/c9988372052412f1ad50e7b3b19955c1"></script>' +
+    '<div id="container-c9988372052412f1ad50e7b3b19955c1"></div>'
+};
+const AD_SLOTS = '<aside class="ads" aria-label="إعلانات"><span>إعلان</span>' +
+  '<iframe class="ad-banner" src="https://' + AD_HOST + '/ad/banner" title="إعلان" scrolling="no" referrerpolicy="origin" sandbox="' + AD_SANDBOX + '"></iframe>' +
+  '<iframe class="ad-native" src="https://' + AD_HOST + '/ad/native" title="إعلان" referrerpolicy="origin" sandbox="' + AD_SANDBOX + '"></iframe></aside>';
+
+function adFrame(path) {
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><body style="margin:0">' + ADS[path], {
+    headers: {
+      'content-type': 'text/html; charset=utf-8',
+      'cache-control': 'no-store',
+      'content-security-policy': 'frame-ancestors ' + SITE
+    }
+  });
+}
+
 function page(script, nav) {
   return '<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">' +
     '<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">' +
@@ -316,7 +342,7 @@ function page(script, nav) {
     '<link rel="stylesheet" href="/style.css"><script src="' + script + '" defer></script></head>' +
     '<body><header class="site-head"><a class="brand" href="/">الرقم الذهبي</a>' +
     (nav ? '<a class="head-link" href="/how">كيف تعمل المسابقة</a>' : '') + '</header>' +
-    '<main>' + (nav ? '' : '<h1>لوحة الإدارة</h1>') + '<div id="app" aria-live="polite"></div></main>' +
+    '<main>' + (nav ? '' : '<h1>لوحة الإدارة</h1>') + '<div id="app" aria-live="polite"></div>' + (nav ? AD_SLOTS : '') + '</main>' +
     '<footer class="site-footer"><a href="/about">عن المسابقة</a><a href="/rules">الشروط</a><a href="/privacy">الخصوصية</a>' +
     '<a href="/faq">الأسئلة الشائعة</a><a href="/contact">التواصل</a></footer>' +
     (nav ? '<nav id="nav" class="member-nav" hidden><button type="button" data-tab="posts">المنشورات</button><button type="button" data-tab="account">حسابي</button></nav>' : '') +
@@ -352,6 +378,7 @@ function infoPage(path) {
       ['لماذا نطلب رقم الهاتف؟', 'الغرض المعلن في واجهة المشاركة هو التواصل مع المشارك بخصوص المسابقة. لا ترسل الرقم إلا بعد قراءة الشروط والتأكد من الجهة المنظمة.'],
       ['من يمكنه الاطلاع على البيانات؟', 'يطّلع على أرقام المشاركين مديرو المسابقة فقط.'],
       ['هل رقم الهاتف موثّق؟', 'لا يتضمن النظام حالياً تحققاً عبر SMS؛ إدخال الرقم لا يثبت وحده ملكية صاحبه.'],
+      ['الإعلانات', 'تعرض الصفحة الرئيسية إعلانات من شبكة Adsterra داخل إطارات معزولة لا تقرأ محتوى الصفحة. وقد تعالج هذه الشبكة بيانات تقنية مثل عنوان IP ونوع الجهاز.'],
       ['مدة الاحتفاظ والحذف', 'لم تُعلن بعد مدة الاحتفاظ بالبيانات ولا طريقة طلب حذفها.'],
       ['تحديث هذه الصفحة', 'ستُحدّث هذه الصفحة عند إعلان هوية المنظم ووسيلة التواصل.']
     ]],
@@ -384,7 +411,7 @@ function send(body, type, status, extra) {
   const headers = new Headers({
     'content-type': type + '; charset=utf-8',
     'cache-control': 'no-store',
-    'content-security-policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+    'content-security-policy': "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; frame-src https://golden-number.pages.dev; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     'x-content-type-options': 'nosniff',
     'referrer-policy': 'no-referrer'
   });
@@ -594,8 +621,12 @@ async function api(request, env, path) {
 
 export default {
   async fetch(request, env) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
     try {
+      if (url.hostname === AD_HOST) {
+        return Object.hasOwn(ADS, path) ? adFrame(path) : Response.redirect(SITE + '/', 302);
+      }
       if (path.startsWith('/api/')) return await api(request, env, path);
       if (request.method !== 'GET' && request.method !== 'HEAD') return fail(405, 'طلب غير مسموح.');
       if (path === '/') return send(page('/app.js', true), 'text/html');
