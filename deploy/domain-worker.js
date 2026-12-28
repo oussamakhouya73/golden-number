@@ -10,8 +10,13 @@ const ADS = {
   '/ad/native': '<script async data-cfasync="false" src="https://bauval.org/21/c9988372052412f1ad50e7b3b19955c1"></script>' +
     '<div id="container-c9988372052412f1ad50e7b3b19955c1"></div>'
 };
+// Tells the page how tall the loaded ad is (0 while there is nothing), so it can size or hide the card.
+const REPORT = '<script>(function(){var box=document.getElementById("box"),last=-1;function send(){var h=box.offsetHeight;' +
+  'if(h<20)h=0;if(h!==last){last=h;parent.postMessage({gnAdHeight:h},"*")}}setInterval(send,500)})();</script>';
+
 function adFrame(path) {
-  return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><body style="margin:0">' + ADS[path], {
+  return new Response('<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><body style="margin:0;overflow:hidden"><div id="box" style="display:flow-root;text-align:center">' +
+    ADS[path] + '</div>' + REPORT, {
     headers: {
       'content-type': 'text/html; charset=utf-8',
       'cache-control': 'no-store',

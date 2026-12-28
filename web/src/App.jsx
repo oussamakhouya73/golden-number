@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import Ads from './Ads.jsx';
+import Ad from './Ads.jsx';
 import { FreeContest, GrandContest, Recovery } from './Contests.jsx';
 import Install from './install.jsx';
 import NameDialog from './NameDialog.jsx';
@@ -61,6 +61,16 @@ export default function App() {
   }, []);
 
   const needName = () => setAsking(true);
+  // Ads load only once the home tab has really been opened.
+  const [seenHome, setSeenHome] = useState(tab === 'home');
+  if (tab === 'home' && !seenHome) setSeenHome(true);
+
+  // One banner after the first post and one native block after the third (or the last one).
+  const feed = (posts || []).map((post) => <Post key={post.id} post={post} mine={mine[post.id]} me={me} needName={needName} refresh={load} />);
+  if (posts && seenHome) {
+    feed.splice(Math.min(1, feed.length), 0, <Ad key="ad-banner" kind="banner" />);
+    feed.splice(Math.min(4, feed.length), 0, <Ad key="ad-native" kind="native" />);
+  }
   const contest = (slug) => contests.find((c) => c.slug === slug);
 
   return (
@@ -87,9 +97,8 @@ export default function App() {
         {/* Sections stay mounted so that a half typed number or comment survives switching tabs. */}
         <section hidden={tab !== 'home'} aria-label="المنشورات">
           {posts?.length === 0 && <p className="empty">لا توجد منشورات بعد.</p>}
-          {posts?.map((post) => <Post key={post.id} post={post} mine={mine[post.id]} me={me} needName={needName} refresh={load} />)}
+          {feed}
           {posts?.length === limit && <button className="quiet" onClick={() => setLimit(limit + 20)}>منشورات أقدم</button>}
-          <Ads />
         </section>
         <section hidden={tab !== 'free'} aria-label="سحب 500 درهم">
           {contest('free') && <FreeContest contest={contest('free')} me={me} refresh={load} needName={needName} />}
