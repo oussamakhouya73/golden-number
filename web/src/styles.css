@@ -116,3 +116,8 @@ summary { cursor: pointer; padding: 8px 0; }
 .theme { display: grid; place-items: center; width: 44px; padding: 0; }
 .theme svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ads iframe { color-scheme: light; }
+.install { display: flex; gap: 12px; align-items: flex-start; }
+.install img { border-radius: 10px; }
+.install > div { flex: 1; }
+.install p { font-size: .9rem; margin: 4px 0 0; }
+.panel:empty { display: none; }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Ads from './Ads.jsx';
 import { FreeContest, GrandContest, Recovery } from './Contests.jsx';
+import Install from './install.jsx';
 import NameDialog from './NameDialog.jsx';
 import Post from './Post.jsx';
 import Tabs, { TABS } from './Tabs.jsx';
@@ -76,6 +77,7 @@ export default function App() {
           badges={{ grand: me?.chances.filter((c) => !c.used).length || 0 }} />
       </div>
       <main>
+        <Install banner />
         {error && (
           <div className="notice" role="alert">
             <p>{error}</p>
@@ -101,6 +103,7 @@ export default function App() {
             <button onClick={needName}>{me ? 'غيّر الاسم' : 'دخول'}</button>
             {me && <Recovery />}
           </div>
+          <div className="panel"><Install /></div>
           <div className="notice">
             <h2>الخصوصية والشروط</h2>
             <p>نحفظ الاسم الذي تكتبه، وتعليقاتك وتفاعلاتك، وكود الدعوة ومن دعاك، ورقم هاتفك إذا شاركت في سحب، وبصمة مشفرة لعنوان الاتصال لمنع التلاعب. لا يظهر رقم هاتفك للزوار.</p>
