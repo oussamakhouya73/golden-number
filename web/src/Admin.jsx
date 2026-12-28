@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminClient as db, formatDate, imageUrl, message, rpc } from './supabase.js';
 
+// The single administrator account. The address is not a mailbox and not a secret; only the password is.
+const ADMIN_EMAIL = 'admin@goldennumber.devs.surf';
+
 const TABS = { posts: 'المنشورات', free: 'سحب 500 درهم', grand: 'الجائزة الكبرى', draws: 'السحوبات والسجل' };
 
 // Reads a whole table in pages, because the API returns at most 1000 rows at a time.
@@ -28,20 +31,18 @@ function downloadCsv(name, header, rows) {
 }
 
 function Login({ onDone }) {
-  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   async function submit(event) {
     event.preventDefault();
-    const res = await db.auth.signInWithPassword({ email, password });
+    const res = await db.auth.signInWithPassword({ email: ADMIN_EMAIL, password });
     if (res.error) setError(message(res.error.code));
     else onDone();
   }
   return (
     <form className="panel stack" onSubmit={submit}>
       <h1>دخول الإدارة</h1>
-      <label>البريد الإلكتروني<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} dir="ltr" autoComplete="username" required /></label>
-      <label>كلمة السر<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" autoComplete="current-password" required /></label>
+      <label>كلمة السر<input type="password" value={password} onChange={(e) => setPassword(e.target.value)} dir="ltr" autoComplete="current-password" autoFocus required /></label>
       <button>دخول</button>
       {error && <p className="error" role="alert">{error}</p>}
     </form>

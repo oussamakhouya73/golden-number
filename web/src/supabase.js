@@ -27,7 +27,7 @@ const MESSAGES = {
   already_drawn: 'تم السحب في هذه المسابقة.',
   no_entries: 'لا يوجد مشاركون مؤهلون.',
   reason_required: 'اكتب سبباً من خمسة أحرف على الأقل.',
-  invalid_credentials: 'البريد أو كلمة السر غير صحيحة.'
+  invalid_credentials: 'كلمة السر غير صحيحة.'
 };
 
 export const message = (code) => MESSAGES[code] || 'تعذر إتمام العملية. تحقق من الإنترنت وأعد المحاولة.';
