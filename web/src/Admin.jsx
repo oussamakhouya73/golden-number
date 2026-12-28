@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { adminClient as db, formatDate, imageUrl, message, rpc } from './supabase.js';
+import ThemeButton from './ThemeButton.jsx';
 
 // The single administrator account. The address is not a mailbox and not a secret; only the password is.
 const ADMIN_EMAIL = 'admin@goldennumber.devs.surf';
@@ -288,7 +289,10 @@ export default function Admin() {
       <div className="top">
       <header>
         <strong>الرقم الذهبي: الإدارة</strong>
-        {state !== 'login' && <button className="quiet" onClick={signOut}>خروج</button>}
+        <div className="head-actions">
+          <ThemeButton />
+          {state !== 'login' && <button className="quiet" onClick={signOut}>خروج</button>}
+        </div>
       </header>
       {state === 'ready' && (
         <nav className="tabs">

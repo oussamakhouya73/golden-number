@@ -4,6 +4,7 @@ import { FreeContest, GrandContest, Recovery } from './Contests.jsx';
 import NameDialog from './NameDialog.jsx';
 import Post from './Post.jsx';
 import Tabs, { TABS } from './Tabs.jsx';
+import ThemeButton from './ThemeButton.jsx';
 import { dashboard, message, supabase } from './supabase.js';
 
 // The open tab is kept in the address, so the back button and reloading work. An invitation opens the big contest.
@@ -66,7 +67,10 @@ export default function App() {
       <div className="top">
         <header>
           <strong><span className="logo" aria-hidden="true">★</span> الرقم الذهبي</strong>
-          <button className="quiet" onClick={needName}>{me ? me.name : 'دخول'}</button>
+          <div className="head-actions">
+            <ThemeButton />
+            <button className="quiet" onClick={needName}>{me ? me.name : 'دخول'}</button>
+          </div>
         </header>
         <Tabs active={tab} onChange={(id) => { location.hash = id; scrollTo(0, 0); }}
           badges={{ grand: me?.chances.filter((c) => !c.used).length || 0 }} />
