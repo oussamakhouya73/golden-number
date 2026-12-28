@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { message, saveName } from './supabase.js';
+import { ensureSession, message, rpc, saveName } from './supabase.js';
 
 export default function NameDialog({ current, onSaved, onClose }) {
   const ref = useRef(null);
-  const [name, setName] = useState(current || '');
+  const [recovering, setRecovering] = useState(false);
+  const [value, setValue] = useState(current || '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -15,24 +16,41 @@ export default function NameDialog({ current, onSaved, onClose }) {
     event.preventDefault();
     setBusy(true);
     setError('');
-    const res = await saveName(name).catch(() => ({ ok: false }));
+    let res;
+    try {
+      if (recovering) {
+        const failed = await ensureSession();
+        res = failed ? { ok: false, error: failed } : await rpc('recover_account', { p_code: value });
+      } else res = await saveName(value);
+    } catch {
+      res = { ok: false };
+    }
     setBusy(false);
-    if (res.ok) onSaved(res.name);
+    if (res.ok) onSaved();
     else setError(message(res.error));
   }
 
-  // A first visitor has to give a name; someone changing it can close the dialog.
+  function toggle() {
+    setRecovering(!recovering);
+    setValue('');
+    setError('');
+  }
+
   return (
-    <dialog ref={ref} aria-labelledby="name-title" onCancel={(e) => { e.preventDefault(); if (current) onClose(); }}>
+    <dialog ref={ref} aria-labelledby="name-title" onCancel={(e) => { e.preventDefault(); onClose(); }}>
       <form onSubmit={submit}>
-        <h2 id="name-title">{current ? 'غيّر اسمك' : 'ما اسمك؟'}</h2>
-        <p>يظهر هذا الاسم بجانب تعليقاتك. لا تحتاج إلى كلمة مرور.</p>
-        <input value={name} onChange={(e) => setName(e.target.value)} aria-label="الاسم" autoComplete="nickname" maxLength={30} required />
+        <h2 id="name-title">{recovering ? 'استرجع حسابك' : current ? 'غيّر اسمك' : 'ما اسمك؟'}</h2>
+        <p>{recovering ? 'اكتب كود الاسترجاع الذي حفظته.' : 'يظهر هذا الاسم بجانب تعليقاتك. لا تحتاج إلى كلمة مرور.'}</p>
+        <input value={value} onChange={(e) => setValue(e.target.value)} aria-label={recovering ? 'كود الاسترجاع' : 'الاسم'}
+          maxLength={recovering ? 24 : 30} dir="auto" required />
         {error && <p className="error" role="alert">{error}</p>}
         <div className="actions">
-          <button disabled={busy}>{current ? 'حفظ الاسم' : 'دخول'}</button>
-          {current && <button type="button" className="quiet" onClick={onClose}>إلغاء</button>}
+          <button disabled={busy}>{recovering ? 'استرجاع' : current ? 'حفظ الاسم' : 'دخول'}</button>
+          <button type="button" className="quiet" onClick={onClose}>{current ? 'إلغاء' : 'تصفح فقط'}</button>
         </div>
+        {!current && (
+          <button type="button" className="quiet" onClick={toggle}>{recovering ? 'أنا جديد' : 'عندي كود استرجاع'}</button>
+        )}
       </form>
     </dialog>
   );
