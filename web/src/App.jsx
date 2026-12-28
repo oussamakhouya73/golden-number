@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useState } from 'react';
-import { FreeContest, GrandContest } from './Contests.jsx';
+import Ads from './Ads.jsx';
+import { FreeContest, GrandContest, Recovery } from './Contests.jsx';
 import NameDialog from './NameDialog.jsx';
 import Post from './Post.jsx';
+import Tabs, { TABS } from './Tabs.jsx';
 import { dashboard, message, supabase } from './supabase.js';
 
+// The open tab is kept in the address, so the back button and reloading work. An invitation opens the big contest.
+const tabFromAddress = () => {
+  const id = location.hash.slice(1);
+  if (TABS[id]) return id;
+  return new URLSearchParams(location.search).has('ref') ? 'grand' : 'home';
+};
+
 export default function App() {
+  const [tab, setTab] = useState(tabFromAddress);
   const [me, setMe] = useState(undefined);
   const [asking, setAsking] = useState(false);
   const [contests, setContests] = useState([]);
@@ -42,14 +52,25 @@ export default function App() {
   // A first visitor is asked for a name once, and may also just look around.
   useEffect(() => { if (me === null) setAsking(true); }, [me === null]);
 
+  useEffect(() => {
+    const follow = () => { setTab(tabFromAddress()); scrollTo(0, 0); };
+    addEventListener('hashchange', follow);
+    return () => removeEventListener('hashchange', follow);
+  }, []);
+
   const needName = () => setAsking(true);
+  const contest = (slug) => contests.find((c) => c.slug === slug);
 
   return (
     <>
-      <header>
-        <strong><span className="logo" aria-hidden="true">★</span> الرقم الذهبي</strong>
-        <button className="quiet" onClick={needName}>{me ? `${me.name}، غيّر الاسم` : 'دخول'}</button>
-      </header>
+      <div className="top">
+        <header>
+          <strong><span className="logo" aria-hidden="true">★</span> الرقم الذهبي</strong>
+          <button className="quiet" onClick={needName}>{me ? me.name : 'دخول'}</button>
+        </header>
+        <Tabs active={tab} onChange={(id) => { location.hash = id; scrollTo(0, 0); }}
+          badges={{ grand: me?.chances.filter((c) => !c.used).length || 0 }} />
+      </div>
       <main>
         {error && (
           <div className="notice" role="alert">
@@ -57,23 +78,32 @@ export default function App() {
             <button onClick={load}>أعد المحاولة</button>
           </div>
         )}
-        <section className="contests" aria-label="المسابقات">
-          {contests.map((c) => {
-            const Contest = c.slug === 'free' ? FreeContest : GrandContest;
-            return <Contest key={c.slug} contest={c} me={me} refresh={load} needName={needName} />;
-          })}
-        </section>
-        <section aria-label="المنشورات">
-          <h1>المنشورات</h1>
+        {/* Sections stay mounted so that a half typed number or comment survives switching tabs. */}
+        <section hidden={tab !== 'home'} aria-label="المنشورات">
           {posts?.length === 0 && <p className="empty">لا توجد منشورات بعد.</p>}
           {posts?.map((post) => <Post key={post.id} post={post} mine={mine[post.id]} me={me} needName={needName} refresh={load} />)}
           {posts?.length === limit && <button className="quiet" onClick={() => setLimit(limit + 20)}>منشورات أقدم</button>}
+          <Ads />
         </section>
-        <details className="notice">
-          <summary>الخصوصية والشروط</summary>
-          <p>نحفظ الاسم الذي تكتبه، وتعليقاتك وتفاعلاتك، وكود الدعوة ومن دعاك، ورقم هاتفك إذا شاركت في سحب، وبصمة مشفرة لعنوان الاتصال لمنع التلاعب. لا يظهر رقم هاتفك للزوار.</p>
-          <p>المنظم والشروط الكاملة ومواعيد السحب: لم تُعلن بعد.</p>
-        </details>
+        <section hidden={tab !== 'free'} aria-label="سحب 500 درهم">
+          {contest('free') && <FreeContest contest={contest('free')} me={me} refresh={load} needName={needName} />}
+        </section>
+        <section hidden={tab !== 'grand'} aria-label="الجائزة الكبرى">
+          {contest('grand') && <GrandContest contest={contest('grand')} me={me} refresh={load} needName={needName} />}
+        </section>
+        <section hidden={tab !== 'account'} aria-label="حسابي">
+          <div className="panel">
+            <h2>{me ? me.name : 'حسابي'}</h2>
+            <button onClick={needName}>{me ? 'غيّر الاسم' : 'دخول'}</button>
+            {me && <Recovery />}
+          </div>
+          <div className="notice">
+            <h2>الخصوصية والشروط</h2>
+            <p>نحفظ الاسم الذي تكتبه، وتعليقاتك وتفاعلاتك، وكود الدعوة ومن دعاك، ورقم هاتفك إذا شاركت في سحب، وبصمة مشفرة لعنوان الاتصال لمنع التلاعب. لا يظهر رقم هاتفك للزوار.</p>
+            <p>تعرض الصفحة الرئيسية إعلانات من شبكة Adsterra داخل إطارات معزولة لا تقرأ محتوى الصفحة. وقد تعالج هذه الشبكة بيانات تقنية مثل عنوان IP ونوع الجهاز.</p>
+            <p>المنظم والشروط الكاملة ومواعيد السحب: لم تُعلن بعد.</p>
+          </div>
+        </section>
       </main>
       {asking && (
         <NameDialog current={me?.name || null} onClose={() => setAsking(false)}

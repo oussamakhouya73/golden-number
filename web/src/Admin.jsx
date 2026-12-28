@@ -285,20 +285,24 @@ export default function Admin() {
 
   return (
     <>
+      <div className="top">
       <header>
         <strong>الرقم الذهبي: الإدارة</strong>
         {state !== 'login' && <button className="quiet" onClick={signOut}>خروج</button>}
       </header>
+      {state === 'ready' && (
+        <nav className="tabs">
+          {Object.entries(TABS).map(([id, label]) => <button key={id} aria-pressed={tab === id} onClick={() => { setTab(id); scrollTo(0, 0); }}>{label}</button>)}
+          <button onClick={load}>تحديث</button>
+        </nav>
+      )}
+      </div>
       <main>
         {error && <p className="notice error" role="alert">{error}</p>}
         {state === 'login' && <Login onDone={load} />}
         {state === 'denied' && <p className="notice">هذا الحساب ليس حساب مدير.</p>}
         {state === 'ready' && (
           <>
-            <nav className="tabs">
-              {Object.entries(TABS).map(([id, label]) => <button key={id} aria-pressed={tab === id} onClick={() => setTab(id)}>{label}</button>)}
-              <button onClick={load}>تحديث</button>
-            </nav>
             {tab === 'posts' && <Posts data={data} run={run} />}
             {(tab === 'free' || tab === 'grand') && <Contest key={tab} slug={tab} data={data} run={run} />}
             {tab === 'draws' && <Draws data={data} run={run} />}

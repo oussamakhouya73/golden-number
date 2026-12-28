@@ -12,6 +12,10 @@
 
 الواجهة: الصفحة الرئيسية في `/`، ولوحة الإدارة في `/admin` (الدخول بكلمة السر فقط، لحساب admin@goldennumber.devs.surf).
 
+## النشر
+
+الدفع إلى `v2` يبني مشروع `golden-number-v2`. مشروع `golden-number` يعرضه على `goldennumber.devs.surf` عبر `deploy/domain-worker.js`، الذي يقدم أيضاً إطارات الإعلانات.
+
 ## مطلوب قبل الإطلاق
 
 1. في لوحة Supabase: تفعيل الدخول المجهول (Authentication ثم Sign In / Providers).

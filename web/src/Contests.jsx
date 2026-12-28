@@ -69,7 +69,7 @@ function Invite({ me }) {
   );
 }
 
-function Recovery() {
+export function Recovery() {
   const [code, setCode] = useState('');
   const [error, setError] = useState('');
   async function create() {
@@ -137,7 +137,6 @@ export function GrandContest({ contest, me, refresh, needName }) {
             : <div key={c.id} className="chance">
                 <Form label={`الفرصة ${c.number}: متاحة`} button="إرسال رقمي للجائزة الكبرى" onSend={enter(c.id)} disabled={contest.status !== 'open'} {...phoneInput} />
               </div>)}
-          <Recovery />
         </>
       )}
     </article>
