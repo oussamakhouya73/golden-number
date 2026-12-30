@@ -230,25 +230,41 @@ test('visitors cannot reach phone numbers, results or admin actions', async () =
   await assert.rejects(fake.rpc('admin_draw_winner', 'free'), /not_admin/);
 });
 
-test('draw: only after closing, one winner, cancel with a reason, results stay', async () => {
+test('draw: any time, past winners excluded, cancel with a reason, results stay', async () => {
   const { admin } = await world();
   const a = await visitor({ name: 'أول' });
   await a.rpc('submit_entry', 'free', '0633333333');
-  assert.equal((await admin.rpc('admin_draw_winner', 'free')).error, 'close_first');
-  await admin.rpc('admin_set_contest_status', 'free', 'closed');
-  assert.equal((await a.rpc('submit_entry', 'free', '0644444444')).error, 'contest_closed');
+  // While the contest is open.
+  const first = await admin.rpc('admin_draw_winner', 'free');
+  assert.equal(first.ok, true);
+  const b = await visitor({ name: 'ثاني' });
+  assert.equal((await b.rpc('submit_entry', 'free', '0644444444')).ok, true);
+  const second = await admin.rpc('admin_draw_winner', 'free');
+  assert.equal(second.ok, true);
+  assert.notEqual(second.phone, first.phone);
+  // Earlier tests left entries too: draw until the pool is empty, never the same number twice.
+  const seen = new Set([first.phone, second.phone]);
+  for (let next = await admin.rpc('admin_draw_winner', 'free'); ; next = await admin.rpc('admin_draw_winner', 'free')) {
+    if (!next.ok) { assert.equal(next.error, 'no_entries'); break; }
+    assert.ok(!seen.has(next.phone));
+    seen.add(next.phone);
+  }
+  // Closing and reopening still work after a draw.
+  assert.equal((await admin.rpc('admin_set_contest_status', 'free', 'closed')).ok, true);
+  const c = await visitor({ name: 'ثالث' });
+  assert.equal((await c.rpc('submit_entry', 'free', '0655555555')).error, 'contest_closed');
+  assert.equal((await admin.rpc('admin_set_contest_status', 'free', 'open')).ok, true);
+  assert.equal((await c.rpc('submit_entry', 'free', '0655555555')).ok, true);
 
-  const draws = await Promise.all([1, 2, 3].map(() => admin.rpc('admin_draw_winner', 'free')));
-  const won = draws.filter((r) => r.ok);
-  assert.equal(won.length, 1);
-  assert.equal((await admin.rpc('admin_set_contest_status', 'free', 'open')).error, 'already_drawn');
-
-  const [winner] = await admin.sql('select * from public.winners where voided_at is null');
+  const [winner] = await admin.sql('select * from public.winners order by drawn_at limit 1');
   await assert.rejects(pool.query('delete from public.winners'), /immutable_record/);
   await assert.rejects(pool.query(`update public.winners set phone = '+212600000000'`), /immutable_record/);
   await assert.rejects(pool.query('delete from public.admin_log'), /immutable_record/);
   assert.equal((await admin.rpc('admin_void_winner', winner.id, '')).error, 'reason_required');
   assert.equal((await admin.rpc('admin_void_winner', winner.id, 'لم يرد على الهاتف')).ok, true);
+  // A cancelled winner stays out, so only a new participant can be picked.
+  const d = await visitor({ name: 'رابع' });
+  await d.rpc('submit_entry', 'free', '0666666666');
   const again = await admin.rpc('admin_draw_winner', 'free');
   assert.equal(again.ok, true);
   assert.notEqual(again.phone, winner.phone);
