@@ -24,6 +24,7 @@ function Form({ label, button, initial = '', disabled, onSend, ...input }) {
         <input value={value} onChange={(e) => setValue(e.target.value)} disabled={disabled} dir="ltr" required {...input} />
       </label>
       <button disabled={busy || disabled}>{button}</button>
+      {input.type === 'tel' && !disabled && <small>في السحب المباشر قد يظهر رقمك للجميع بدون آخر رقمين.</small>}
       {note && <p className="error" role="alert">{note}</p>}
     </form>
   );

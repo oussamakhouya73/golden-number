@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Ad from './Ads.jsx';
 import { FreeContest, GrandContest, Recovery } from './Contests.jsx';
 import Install from './install.jsx';
+import { SPIN, serverNow } from './LiveDraw.jsx';
 import NameDialog from './NameDialog.jsx';
 import Post from './Post.jsx';
 import Tabs, { TABS } from './Tabs.jsx';
@@ -30,7 +31,7 @@ export default function App() {
       const who = await dashboard();
       const [c, p, r] = await Promise.all([
         supabase.from('contests').select('slug, title, prize, status, referrals_per_chance').order('slug'),
-        supabase.from('posts').select('id, body, image_path, likes_count, dislikes_count, comments_count, created_at')
+        supabase.from('posts').select('id, body, image_path, draw, likes_count, dislikes_count, comments_count, created_at')
           .order('created_at', { ascending: false }).limit(limit),
         who ? supabase.from('reactions').select('post_id, value') : { data: [] }
       ]);
@@ -84,7 +85,7 @@ export default function App() {
           </div>
         </header>
         <Tabs active={tab} onChange={(id) => { location.hash = id; scrollTo(0, 0); }}
-          badges={{ grand: me?.chances.filter((c) => !c.used).length || 0 }} />
+          badges={{ home: posts?.filter((p) => p.draw && serverNow() < Date.parse(p.draw.starts_at) + SPIN).length || 0, grand: me?.chances.filter((c) => !c.used).length || 0 }} />
       </div>
       <main>
         <Install banner />
@@ -115,7 +116,7 @@ export default function App() {
           <div className="panel"><Install /></div>
           <div className="notice">
             <h2>الخصوصية والشروط</h2>
-            <p>نحفظ الاسم الذي تكتبه، وتعليقاتك وتفاعلاتك، وكود الدعوة ومن دعاك، ورقم هاتفك إذا شاركت في سحب، وبصمة مشفرة لعنوان الاتصال لمنع التلاعب. لا يظهر رقم هاتفك للزوار.</p>
+            <p>نحفظ الاسم الذي تكتبه، وتعليقاتك وتفاعلاتك، وكود الدعوة ومن دعاك، ورقم هاتفك إذا شاركت في سحب، وبصمة مشفرة لعنوان الاتصال لمنع التلاعب. في السحب المباشر يظهر للزوار رقمك ورقم الفائز بدون آخر رقمين (مثل 06123456**)، ولا يرى الرقم كاملاً إلا الإدارة.</p>
             <p>نستعمل Google Analytics لمعرفة عدد الزيارات. تعالج Google بيانات تقنية مثل نوع الجهاز والصفحة المزارة وتستعمل ملفات ارتباط (cookies). لا نرسل إليها اسمك ولا رقم هاتفك ولا كود الدعوة.</p>
             <p>تعرض الصفحة الرئيسية إعلانات من شبكة Adsterra داخل إطارات معزولة لا تقرأ محتوى الصفحة. وقد تعالج هذه الشبكة بيانات تقنية مثل عنوان IP ونوع الجهاز.</p>
             <p>المنظم والشروط الكاملة ومواعيد السحب: لم تُعلن بعد.</p>

@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import LiveDraw from './LiveDraw.jsx';
 import { formatDate, imageUrl, message, rpc, supabase } from './supabase.js';
 
 export default function Post({ post, mine, me, needName, refresh }) {
@@ -49,6 +50,7 @@ export default function Post({ post, mine, me, needName, refresh }) {
     <article className="post">
       <time dateTime={post.created_at}>{formatDate(post.created_at)}</time>
       <p dir="auto">{post.body}</p>
+      {post.draw && <LiveDraw draw={post.draw} />}
       {post.image_path && <img src={imageUrl(post.image_path)} alt="" loading="lazy" />}
       <footer>
         <button className="react" aria-pressed={mine === 1} disabled={busy} onClick={() => react(1)}>إعجاب {post.likes_count}</button>

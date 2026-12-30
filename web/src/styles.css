@@ -122,3 +122,17 @@ summary { cursor: pointer; padding: 8px 0; }
 /* Networks draw dark text, so the creative keeps a white surface in night mode too. */
 .ad iframe { display: block; width: 100%; border: 0; border-radius: 8px; background: #fff; color-scheme: light; }
 .ad-banner iframe { width: 320px; max-width: 100%; margin: 0 auto; }
+.live { text-align: center; }
+.wheel { display: block; width: 100%; max-width: 340px; margin: 8px auto; }
+.slice path, .slice circle { stroke: var(--card); stroke-width: 1; }
+.slice.s0 path, .slice.s0 circle { fill: var(--green); }
+.slice.s1 path, .slice.s1 circle { fill: var(--gold); }
+.slice.win path, .slice.win circle { fill: #c62828; }
+.slice text { fill: #fff; font-size: 8.5px; font-weight: 600; }
+.hub { fill: var(--card); stroke: var(--line); stroke-width: 2; }
+.pointer { fill: #c62828; stroke: var(--card); stroke-width: 1.5; }
+.live-state { font-weight: 600; color: var(--danger); }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #c62828; }
+.live-winner { font-size: 1.25rem; font-weight: 600; color: var(--green-text); }
+.live-winner b { letter-spacing: .08em; }
+.live-note { font-size: .8rem; color: var(--muted); }

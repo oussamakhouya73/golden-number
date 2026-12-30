@@ -26,6 +26,7 @@ const MESSAGES = {
   close_first: 'أغلق المسابقة قبل السحب.',
   already_drawn: 'تم السحب في هذه المسابقة.',
   no_entries: 'لا يوجد مشاركون مؤهلون.',
+  draw_running: 'يوجد سحب مباشر الآن. انتظر حتى ينتهي.',
   reason_required: 'اكتب سبباً من خمسة أحرف على الأقل.',
   invalid_credentials: 'كلمة السر غير صحيحة.'
 };

@@ -125,6 +125,12 @@ function Contest({ slug, data, run }) {
   const shown = entries.filter((e) => e.phone.includes(digits));
   const counted = (id) => data.referrals.filter((r) => r.referrer_id === id && r.status === 'counted').length;
 
+  const live = () => confirm('نشر سحب مباشر يراه الجميع؟ يبدأ بعد 20 ثانية، والنتيجة تُحفظ ولا تُمحى.') && run(async () => {
+    const res = await rpc('admin_live_draw', { p_slug: slug }, db);
+    if (res.ok) alert(`تم نشر السحب المباشر.\nالرقم الفائز (لك فقط): ${res.phone}`);
+    return res;
+  });
+
   const exportRows = () => downloadCsv(`${slug}.csv`, ['الرقم', 'الاسم', 'كود الدعوة', 'عدد الإحالات', 'التاريخ'],
     entries.map((e) => [e.phone, people.get(e.participant_id)?.name, people.get(e.participant_id)?.referral_code, counted(e.participant_id), formatDate(e.created_at)]));
 
@@ -150,7 +156,8 @@ function Contest({ slug, data, run }) {
         </label>
         <p>{entries.length} مشاركة، {new Set(entries.map((e) => e.participant_id)).size} مشارك</p>
         <div className="actions">
-          <button onClick={draw}>اختيار الفائز عشوائياً</button>
+          <button onClick={live}>سحب مباشر أمام الجميع</button>
+          <button onClick={draw}>اختيار الفائز بدون نشر</button>
           <button onClick={exportRows} disabled={!entries.length}>تصدير إلى Excel</button>
         </div>
       </div>

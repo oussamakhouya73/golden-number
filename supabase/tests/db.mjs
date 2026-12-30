@@ -286,3 +286,27 @@ test('the draw reaches every ticket', async () => {
   assert.equal(seen.size, count);
   assert.equal((await admin.rpc('admin_draw_winner', 'grand')).error, 'no_entries');
 });
+
+test('live draw: a public post with masked numbers, written only by the database', async () => {
+  const { admin } = await world();
+  const numbers = ['0677000001', '0677000002', '0677000003'];
+  for (const n of numbers) {
+    const v = await visitor({ name: 'مباشر' });
+    assert.equal((await v.rpc('submit_entry', 'free', n)).ok, true);
+  }
+  const outsider = await visitor({ name: 'فضولي' });
+  await assert.rejects(outsider.rpc('admin_live_draw', 'free'), /not_admin/);
+  const r = await admin.rpc('admin_live_draw', 'free');
+  assert.equal(r.ok, true);
+  assert.equal((await admin.rpc('admin_live_draw', 'free')).error, 'draw_running');
+
+  const [post] = await outsider.sql('select body, draw from public.posts where draw is not null');
+  assert.ok(post.draw.labels.every((l) => /^0\d{7}\*\*$/.test(l)), post.draw.labels.join());
+  assert.equal(post.draw.labels[post.draw.index], r.phone.replace('+212', '0').slice(0, -2) + '**');
+  assert.ok(!JSON.stringify(post).includes(r.phone.slice(-9)));
+  await assert.rejects(admin.sql(`update public.posts set draw = '{}' where draw is not null`), /permission denied/);
+
+  assert.equal((await admin.rpc('admin_void_winner', post.draw.winner_id, 'تجربة الإلغاء')).ok, true);
+  const [after] = await outsider.sql('select draw from public.posts where draw is not null');
+  assert.equal(after.draw.voided, true);
+});
